@@ -2,6 +2,35 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+### Prerequisites
+
+Before running the application, you need to configure your environment variables:
+
+1. **Copy the environment file:**
+   ```bash
+   cp .env.local.example .env.local
+   ```
+
+2. **Get a MapTiler API Key (Free):**
+   - Go to [https://cloud.maptiler.com/](https://cloud.maptiler.com/)
+   - Sign up for a free account (100,000 requests/month)
+   - Go to Account → Keys: [https://cloud.maptiler.com/account/keys/](https://cloud.maptiler.com/account/keys/)
+   - Copy your API key
+   - Add it to `.env.local`:
+     ```
+     NEXT_PUBLIC_MAPTILER_API_KEY=your_api_key_here
+     ```
+
+3. **Configure other required variables:**
+   ```env
+   NEXTAUTH_URL=http://localhost:3001
+   NEXTAUTH_SECRET=your-secret-here
+   NEXT_PUBLIC_API_URL=http://localhost:3000
+   API_URL=http://localhost:3000
+   ```
+
+### Run the development server
+
 First, run the development server:
 
 ```bash

@@ -1,875 +1,381 @@
-# CLAUDE.md
+# CLAUDE.md - Gestión Rural
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> **📚 Documentation Structure:** This project uses modular documentation. Each feature and shared module has its own detailed CLAUDE.md file. This file serves as the **main orchestrator** and entry point.
+
+## Table of Contents
+
+1. [Project Overview](#project-overview)
+2. [Quick Start](#quick-start)
+3. [Architecture](#architecture)
+4. [Feature Documentation](#feature-documentation)
+5. [Development Workflow](#development-workflow)
+6. [Code Style & Standards](#code-style--standards)
+7. [Common Tasks](#common-tasks)
+8. [Troubleshooting](#troubleshooting)
+9. [Quick Reference](#quick-reference)
+
+---
+
 ## Project Overview
 
-**Gestión Rural** - Rural management system built with Next.js 16, focusing on authentication and clean architecture.
+**Gestión Rural** - Complete rural management platform for livestock and paddock management.
 
-**Stack:**
+### Key Features
 
-- Next.js 16 (App Router)
-- TypeScript (strict mode)
-- Auth.js v5 (NextAuth) with JWT
-- Tailwind CSS v4 + shadcn/ui
-- Zod validation
-- Server Actions (React 19)
+- 🔐 **Authentication** - JWT-based auth with NextAuth.js v5
+- 📊 **Dashboard** - Real-time insights, alerts, and analytics
+- 🗺️ **Interactive Map** - MapLibre GL JS for spatial data management
+- 🌾 **Farm Management** - Multi-organization support
+- 🔔 **Alerts System** - Critical paddock monitoring
 
-**Backend:** NestJS API at `http://localhost:3001` (or `API_URL` env var)
+### Technology Stack
 
-## Commands
+| Category | Technology |
+|----------|-----------|
+| **Framework** | Next.js 16 (App Router) + React 19 |
+| **Language** | TypeScript (strict mode) |
+| **Authentication** | NextAuth.js v5 (JWT strategy) |
+| **Styling** | Tailwind CSS v4 + shadcn/ui |
+| **Maps** | MapLibre GL JS + MapLibre GL Draw |
+| **Validation** | Zod schemas |
+| **State** | Zustand (global) + Server Components |
+| **Forms** | Server Actions + React 19 hooks |
+| **Date/Time** | date-fns |
+| **Icons** | lucide-react |
+| **Backend** | NestJS API (separate repo) |
+
+### Project Principles
+
+1. **Screaming Architecture** - Structure screams the domain, not the framework
+2. **Clean Architecture** - Clear separation of concerns (domain, infrastructure, presentation)
+3. **Feature-Based Organization** - Vertical slices, not layers
+4. **Clean Code** - Small functions, meaningful names, DRY
+5. **Type Safety** - No `any`, strict TypeScript
+6. **Theme System** - Centralized design tokens, no hardcoded colors
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js 20+
+- npm or yarn
+- NestJS backend running on port 3001
+- MapTiler API key
+
+### Installation
 
 ```bash
-# Development
-npm run dev              # Start dev server on :3000
+# Clone repository
+git clone <repo-url>
+cd gestion-rural-ui
 
-# Build & Production
-npm run build           # Build for production
-npm run start           # Start production server
+# Install dependencies
+npm install
 
-# Type Checking & Linting
-npx tsc --noEmit        # Type check without emitting
-npm run lint            # Run ESLint
+# Setup environment
+cp env.example .env.local
+# Edit .env.local with your values
 
-# Clean
-rm -rf .next            # Clear Next.js cache
+# Start development server
+npm run dev
 ```
 
-## Architecture: Screaming Architecture + Clean Code
+### Environment Variables
 
-The codebase follows **Screaming Architecture** where the structure screams the domain (e.g., "AUTHENTICATION"), not the framework.
+Create `.env.local` with:
 
-### Core Structure
+```env
+# NextAuth
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=<generate-with-openssl-rand-base64-32>
+
+# Backend API
+NEXT_PUBLIC_API_URL=http://localhost:3001
+API_URL=http://localhost:3001
+
+# MapTiler (for maps and geocoding)
+NEXT_PUBLIC_MAPTILER_API_KEY=<your-maptiler-api-key>
+```
+
+### Common Commands
+
+```bash
+npm run dev              # Start dev server (:3000)
+npm run build           # Build for production
+npm run start           # Start production server
+npm run lint            # Run ESLint
+npx tsc --noEmit        # Type check
+rm -rf .next            # Clear cache
+
+# Generate NEXTAUTH_SECRET
+openssl rand -base64 32
+```
+
+---
+
+## Architecture
+
+### Screaming Architecture + Clean Code
+
+The codebase follows **Screaming Architecture** - the structure screams "RURAL MANAGEMENT" not "Next.js app".
 
 ```
 src/
-├── features/                    # Business domains (vertical slices)
-│   └── authentication/         # Authentication feature
-│       ├── domain/             # Business logic, types, validation
-│       ├── infrastructure/     # Technical details (NextAuth, HTTP)
-│       └── presentation/       # UI components, pages
+├── features/              # Business domains (vertical slices)
+│   ├── authentication/   # 🔐 User auth & sessions → [docs](src/features/authentication/CLAUDE.md)
+│   ├── dashboard/        # 📊 Stats, alerts, insights → [docs](src/features/dashboard/CLAUDE.md)
+│   ├── map/              # 🗺️ Interactive mapping → [docs](src/features/map/CLAUDE.md)
+│   ├── farms/            # 🌾 Farm management
+│   ├── herd-groups/      # 🐄 Livestock herds
+│   └── grazing-events/   # 📅 Grazing tracking
 │
-├── shared/                     # Horizontal shared code
-│   ├── config/                 # Configuration (theme, constants)
-│   ├── infrastructure/http/    # Shared HTTP client
-│   ├── presentation/           # Shared UI components
-│   └── utils/                  # Shared utilities (theme, cn, etc.)
+├── shared/               # 🔧 Horizontal shared code → [docs](src/shared/CLAUDE.md)
+│   ├── config/           # Configuration
+│   ├── infrastructure/   # HTTP client, external services
+│   ├── presentation/     # UI components, layout
+│   ├── stores/           # Zustand stores
+│   ├── hooks/            # Shared hooks
+│   ├── utils/            # Utilities
+│   └── application/      # Shared server actions
 │
-├── app/                        # Next.js App Router (thin layer)
-│   ├── page.tsx               # Routes import from features
-│   ├── login/page.tsx         # Re-exports from features
-│   └── api/auth/              # NextAuth API handler
+├── app/                  # Next.js App Router (thin layer)
+│   ├── (authenticated)/  # Protected routes group
+│   ├── login/            # Public login page
+│   ├── api/              # API routes
+│   ├── layout.tsx        # Root layout
+│   └── globals.css       # Global styles
 │
-└── middleware.ts               # Route protection
+└── middleware.ts         # Route protection
 ```
 
-### Dependency Rules (Clean Architecture)
+### Feature Structure Pattern
+
+Each feature follows this structure:
+
+```
+features/my-feature/
+├── domain/               # Business logic, types, validation
+│   ├── types.ts         # Zod schemas, TypeScript types
+│   └── *.ts             # Domain logic (pure functions)
+├── infrastructure/       # External dependencies
+│   └── *-api-client.ts  # Backend API integration
+├── presentation/         # UI layer
+│   ├── components/      # Feature-specific components
+│   ├── pages/           # Page components
+│   └── hooks/           # Feature-specific hooks
+├── application/          # Use cases (Server Actions)
+│   └── actions.ts       # "use server" functions
+├── index.ts             # Public API (controlled exports)
+└── CLAUDE.md            # Feature documentation
+```
+
+### Dependency Rules
 
 **Inward dependencies only:**
 
-1. **App Router** → imports from → **Features** or **Shared**
-2. **Features/Presentation** → imports from → **Features/Domain** or **Shared**
-3. **Features/Infrastructure** → imports from → **Features/Domain**
-4. **Shared** → standalone, no feature dependencies
+```
+App Router → Features → Shared
+Features/Presentation → Features/Domain
+Features/Infrastructure → Features/Domain
+Shared → (standalone, no feature dependencies)
+```
 
-**Never:**
+**Forbidden:**
+- ❌ Domain importing from Infrastructure
+- ❌ Features importing from App Router
+- ❌ Shared importing from Features
 
-- Domain importing from Infrastructure
-- Features importing from App Router
-- Shared importing from Features
+---
 
-## Authentication Architecture
+## Feature Documentation
 
-### Session Management
+Each feature has detailed documentation in its own CLAUDE.md file:
 
-- **Auth.js v5** with Credentials Provider
-- **JWT strategy** (not database sessions)
-- **Access token:** 15 min expiration, auto-refreshed
-- **Refresh token:** 30 days, stored in JWT callback
-- **Cookies:** HttpOnly, Secure (prod), SameSite=Lax
+### Core Features
 
-### Key Files
+| Feature | Description | Documentation |
+|---------|-------------|---------------|
+| **Authentication** | JWT auth, session management, protected routes | [📖 Read Docs](src/features/authentication/CLAUDE.md) |
+| **Dashboard** | Real-time stats, critical alerts, analytics | [📖 Read Docs](src/features/dashboard/CLAUDE.md) |
+| **Map** | Interactive mapping with MapLibre GL JS | [📖 Read Docs](src/features/map/CLAUDE.md) |
+| **Farms** | Multi-farm management, farm selector | _In code_ |
+| **Herd Groups** | Livestock herd tracking | _TBD_ |
+| **Grazing Events** | Grazing event management | _TBD_ |
 
-- `src/features/authentication/infrastructure/next-auth-provider.ts` - NextAuth config
-- `src/middleware.ts` - Route protection logic
-- `next-auth.d.ts` (root) - Type augmentation for Session/User/JWT
-- `.env.local` - Required: `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `API_URL`
+### Shared Modules
 
-### Authentication Flow (Server Actions)
+| Module | Description | Documentation |
+|--------|-------------|---------------|
+| **Shared** | UI components, HTTP client, stores, utilities | [📖 Read Docs](src/shared/CLAUDE.md) |
+| **Theme System** | Centralized design tokens, CSS variables | [📖 Read Docs](THEMING.md) |
 
-1. User submits credentials via `LoginForm` (uses Server Actions)
-2. Server Action validates with Zod on the server
-3. `loginAction()` calls NextAuth's `signIn()` with credentials
-4. NextAuth's `authorize()` calls backend `POST /auth/login`
-5. Backend returns `{ accessToken, refreshToken, user }`
-6. `jwt()` callback stores tokens + expiration in JWT
-7. `session()` callback exposes minimal data to client
-8. On token expiry, `refreshAccessToken()` calls `POST /auth/refresh`
-9. Middleware protects routes by checking session
+---
 
-### Protected vs Public Routes
+## Development Workflow
 
-**Middleware** (`src/middleware.ts`) handles:
+### Adding a New Feature
 
-- `/` (root) → Protected, redirects to `/login` if unauthenticated
-- `/login` → Public, redirects to `/` if authenticated
-- All other routes bypass middleware (add to `matcher` to protect)
+Follow this checklist:
 
-### Backend Integration
+1. **Create feature folder:** `src/features/my-feature/`
+2. **Add domain types:** `domain/types.ts` with Zod schemas
+3. **Create API client:** `infrastructure/my-feature-api-client.ts`
+4. **Build components:** `presentation/components/`
+5. **Create page:** `presentation/pages/my-feature-page.tsx`
+6. **Add server actions:** `application/actions.ts` (if needed)
+7. **Export public API:** `index.ts`
+8. **Create app route:** `app/(authenticated)/my-feature/page.tsx`
+9. **Add to sidebar:** `shared/presentation/components/layout/sidebar.tsx`
+10. **Document it:** Create `my-feature/CLAUDE.md`
 
-Backend endpoints (NestJS):
+**Example:** See [Adding New Features in Authentication docs](src/features/authentication/CLAUDE.md#adding-new-features)
 
-- `POST /auth/login` - Login (public)
-- `POST /auth/refresh` - Refresh token (public)
-- `POST /auth/register` - Register (public, not yet implemented in frontend)
-- `GET /auth/me` - Current user (protected)
-- `POST /auth/logout` - Logout (protected)
+### Server Actions Pattern
 
-## Working with Authentication
-
-### Get Session
-
-**Server Component:**
+All form submissions use Server Actions:
 
 ```typescript
-import { auth } from "@/features/authentication";
-
-const session = await auth(); // Returns Session | null
-```
-
-**Client Component:**
-
-```typescript
-import { useSession } from "next-auth/react";
-
-const { data: session, status } = useSession();
-```
-
-### Authenticated API Requests
-
-**Server Component:**
-
-```typescript
-import { apiFetch } from "@/shared/infrastructure/http/api-client";
-
-// Token injected automatically from server session
-const data = await apiFetch<UserProfile>("/auth/me");
-```
-
-**Client Component:**
-
-```typescript
-import { apiFetch } from "@/shared/infrastructure/http/api-client";
-import { useSession } from "next-auth/react";
-
-const { data: session } = useSession();
-const data = await apiFetch("/auth/me", {
-  token: session?.accessToken, // Must pass token explicitly
-});
-```
-
-### Error Handling
-
-- `ApiError` thrown by `apiFetch` with `status`, `code` properties
-- Use `ApiError.isUnauthorized(error)` to check 401s
-- `AuthenticationError`, `InvalidCredentialsError`, etc. from domain layer
-
-## Adding New Features
-
-Follow this pattern:
-
-```
-src/features/your-feature/
-├── domain/
-│   └── types.ts              # Zod schemas, types, domain errors
-├── infrastructure/
-│   └── your-api-client.ts    # Backend communication
-├── presentation/
-│   ├── components/           # Feature-specific UI
-│   └── pages/                # Page components
-└── index.ts                   # Public API (only export what's needed)
-```
-
-**Example: Adding a new protected route `/dashboard`**
-
-1. Create feature:
-
-```typescript
-// src/features/dashboard/presentation/pages/dashboard-page.tsx
-import { auth } from "@/features/authentication";
-
-export async function DashboardPage() {
-  const session = await auth();
-  if (!session) redirect("/login");
-  // ...
-}
-```
-
-2. Create app route:
-
-```typescript
-// src/app/dashboard/page.tsx
-import { DashboardPage } from "@/features/dashboard";
-export default DashboardPage;
-```
-
-3. Protect in middleware:
-
-```typescript
-// src/middleware.ts
-export const config = {
-  matcher: ["/", "/login", "/dashboard"], // Add here
-};
-```
-
-## Theming System
-
-### Overview
-
-The project uses a **centralized theme system** following Clean Code principles. All design tokens (colors, spacing, typography) are defined in a single source of truth.
-
-### Theme Files
-
-**Configuration:**
-
-- `src/shared/config/theme.ts` - Theme tokens (colors, spacing, typography, etc.)
-- `src/app/globals.css` - CSS variables for Tailwind CSS v4
-
-**Utilities:**
-
-- `src/shared/utils/theme.ts` - Helper functions and reusable class constants
-
-### Using Theme Colors
-
-**Always use CSS custom properties (CSS variables) instead of hardcoded colors:**
-
-```tsx
-// ❌ DON'T: Hardcode colors
-<button className="bg-[#10B981] hover:bg-[#059669]">
-
-// ✅ DO: Use theme variables
-<button className="bg-primary hover:bg-primary-hover">
-```
-
-**Available theme colors:**
-
-- **Primary:** `bg-primary`, `text-primary`, `border-primary`, `bg-primary-hover`
-- **Secondary:** `bg-secondary`, `text-secondary`, `bg-secondary-hover`
-- **Foreground:** `text-foreground`, `text-foreground-secondary`, `text-foreground-tertiary`
-- **Background:** `bg-background`, `bg-background-secondary`, `bg-background-tertiary`
-- **Borders:** `border-border`, `border-border-focus`
-- **Semantic:** `bg-error`, `bg-success`, `bg-warning`, `bg-info` (+ `-bg`, `-border`, `-text` variants)
-
-### Using THEME_CLASSES
-
-For complex component patterns, use predefined class combinations:
-
-```tsx
-import { THEME_CLASSES } from "@/shared/utils/theme"
-import { cn } from "@/shared/utils/cn"
-
-// Button with theme classes
-<button className={cn(
-  THEME_CLASSES.button.base,
-  THEME_CLASSES.button.primary,
-  THEME_CLASSES.button.sizes.lg
-)}>
-  Submit
-</button>
-
-// Input field
-<input className={cn(
-  THEME_CLASSES.input.base,
-  THEME_CLASSES.input.default,
-  THEME_CLASSES.input.sizes.lg
-)} />
-
-// Error message
-<div className={THEME_CLASSES.message.error}>
-  Error occurred
-</div>
-
-// Link
-<a className={THEME_CLASSES.link.primary}>
-  Learn more
-</a>
-```
-
-### Theme Constants
-
-For repeated configurations, define constants at the top of your component:
-
-```tsx
-const BUTTON_CONFIG = {
-  height: "h-12",
-  fontSize: "text-base",
-  fontWeight: "font-semibold",
-} as const
-
-// Usage
-<button className={cn(
-  BUTTON_CONFIG.height,
-  BUTTON_CONFIG.fontSize,
-  BUTTON_CONFIG.fontWeight
-)}>
-```
-
-### Updating Theme
-
-To change brand colors globally:
-
-1. Update `src/shared/config/theme.ts`:
-
-```typescript
-export const BRAND_COLORS = {
-  primary: {
-    DEFAULT: "#10B981", // Change this
-    hover: "#059669",
-  },
-};
-```
-
-2. Update `src/app/globals.css`:
-
-```css
-:root {
-  --color-primary: #10b981; /* Change this */
-}
-```
-
-Changes apply automatically across the entire application.
-
-### Dark Mode
-
-Theme automatically supports dark mode via CSS media queries. All theme colors adapt automatically.
-
-### Documentation
-
-See `THEMING.md` for complete theme system documentation.
-
-## Server Actions & Forms
-
-### Using Server Actions
-
-All form submissions should use **Server Actions** (React 19) for maximum server-side processing:
-
-```tsx
-"use client";
-
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
-
-// Server Action (in separate file with "use server")
-async function myAction(prevState, formData) {
-  "use server";
-  // Process on server
-}
-
-// Component
-function MyForm() {
-  const [state, formAction] = useActionState(myAction, null);
-
-  return (
-    <form action={formAction}>
-      <input name="field" />
-      <SubmitButton />
-      {state?.error && <p>{state.error}</p>}
-    </form>
-  );
-}
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return <button disabled={pending}>Submit</button>;
-}
-```
-
-### Server Action Pattern
-
-Create Server Actions in `application/actions.ts`:
-
-```
-src/features/your-feature/
-├── application/
-│   └── actions.ts            # Server Actions ("use server")
-├── domain/
-│   └── types.ts              # Zod schemas for validation
-└── presentation/
-    └── components/
-        └── your-form.tsx     # Client component using useActionState
-```
-
-**Key principles:**
-
-- Always validate with Zod on the server
-- Return structured state (error, fieldErrors, success)
-- Use `useActionState` instead of deprecated `useFormState`
-- Use `useFormStatus` for loading states
-- Progressive enhancement (works without JS)
-
-### Example Server Action
-
-```typescript
+// application/actions.ts
 "use server";
-
-import { redirect } from "next/navigation";
-import { mySchema } from "../domain/types";
-
-export interface FormState {
-  error: string | null;
-  fieldErrors?: {
-    field1?: string[];
-    field2?: string[];
-  };
-}
 
 export async function myAction(
   prevState: FormState | null,
   formData: FormData
 ): Promise<FormState> {
-  // Extract form data
-  const field1 = formData.get("field1");
-  const field2 = formData.get("field2");
+  // 1. Validate with Zod
+  const validation = mySchema.safeParse({ ... });
+  if (!validation.success) return { error, fieldErrors };
 
-  // Validate with Zod
-  const validation = mySchema.safeParse({ field1, field2 });
-
-  if (!validation.success) {
-    return {
-      error: "Validation failed",
-      fieldErrors: validation.error.flatten().fieldErrors,
-    };
-  }
-
+  // 2. Process data
   try {
-    // Process data...
-
-    // Success - redirect
+    await apiFetch("/endpoint", { method: "POST", body: data });
     redirect("/success");
   } catch (error) {
-    return {
-      error: error instanceof Error ? error.message : "Unknown error",
-    };
+    return { error: error.message };
   }
 }
 ```
 
-### Form Component Best Practices
-
-When creating forms, follow this structure:
-
-```tsx
+```typescript
+// presentation/components/my-form.tsx
 "use client";
-
-import { useState, useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { Input } from "@/shared/presentation/components/ui/input";
-import { Label } from "@/shared/presentation/components/ui/label";
-import { Button } from "@/shared/presentation/components/ui/button";
-import { THEME_CLASSES } from "@/shared/utils/theme";
-import { cn } from "@/shared/utils/cn";
-import { myAction } from "../../application/actions";
-
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
-const INPUT_CONFIG = {
-  height: "h-12",
-  padding: "px-4",
-} as const;
-
-// ============================================================================
-// SUB-COMPONENTS
-// ============================================================================
-
-function FieldInput({ name, label, type = "text", hasError }) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={name} className={THEME_CLASSES.label.default}>
-        {label}
-      </Label>
-      <Input
-        id={name}
-        name={name}
-        type={type}
-        className={cn(
-          INPUT_CONFIG.height,
-          INPUT_CONFIG.padding,
-          hasError && THEME_CLASSES.input.error
-        )}
-        required
-        aria-invalid={hasError}
-      />
-    </div>
-  );
-}
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <Button
-      type="submit"
-      className={cn(
-        "w-full",
-        THEME_CLASSES.button.primary,
-        THEME_CLASSES.button.sizes.lg
-      )}
-      disabled={pending}
-    >
-      {pending ? "Submitting..." : "Submit"}
-    </Button>
-  );
-}
-
-function ErrorMessage({ error }) {
-  if (!error) return null;
-
-  return (
-    <p className="text-sm text-error-text" role="alert">
-      {error}
-    </p>
-  );
-}
-
-// ============================================================================
-// MAIN COMPONENT
-// ============================================================================
+import { useActionState, useFormStatus } from "react";
 
 export function MyForm() {
   const [state, formAction] = useActionState(myAction, null);
 
   return (
-    <form action={formAction} className="space-y-4">
-      <FieldInput
-        name="field1"
-        label="Field 1"
-        hasError={Boolean(state?.fieldErrors?.field1)}
-      />
-      <ErrorMessage error={state?.fieldErrors?.field1?.[0]} />
-
-      <FieldInput
-        name="field2"
-        label="Field 2"
-        hasError={Boolean(state?.fieldErrors?.field2)}
-      />
-      <ErrorMessage error={state?.fieldErrors?.field2?.[0]} />
-
-      {state?.error && (
-        <div className={THEME_CLASSES.message.error}>{state.error}</div>
-      )}
-
+    <form action={formAction}>
+      <Input name="field" />
+      {state?.error && <p>{state.error}</p>}
       <SubmitButton />
     </form>
   );
 }
 ```
 
-### Accessibility Requirements
+### Organization Context Pattern
 
-All forms MUST include:
-
-- `<Label>` elements with proper `htmlFor` attributes
-- `aria-invalid` on inputs with errors
-- `aria-describedby` linking to error messages
-- `role="alert"` on error containers
-- Proper `autoComplete` attributes
-- Clear error messages
-
-## Type Safety
-
-### TypeScript Configuration
-
-- Strict mode enabled
-- Path aliases: `@/*` → `./src/*`
-- Type augmentation for NextAuth in `next-auth.d.ts`
-
-### Zod Validation Pattern
-
-Domain layer defines schemas, used in:
-
-- Server-side validation in Server Actions
-- Runtime type checking
-- Type inference via `z.infer<typeof schema>`
-
-Example:
+Most features need organization context:
 
 ```typescript
-// domain/types.ts
-export const fooSchema = z.object({ name: z.string() });
-export type Foo = z.infer<typeof fooSchema>;
+import { OrgContextGate } from "@/shared/presentation/components/org-context-gate";
 
-// application/actions.ts
-("use server");
-export async function fooAction(prevState, formData) {
-  const validation = fooSchema.safeParse({
-    name: formData.get("name"),
-  });
-  // ...
+export function MyFeature() {
+  return (
+    <OrgContextGate>
+      {(orgId) => <MyFeatureContent organizationId={orgId} />}
+    </OrgContextGate>
+  );
 }
 ```
 
-## UI Components
+---
 
-**shadcn/ui** components in `src/shared/presentation/components/ui/`
-
-- Import from `@/shared/presentation/components/ui/button`
-- Use `cn()` utility from `@/shared/utils/cn` for className merging
-
-## Environment Variables
-
-Required in `.env.local`:
-
-```env
-NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=<generate-with-openssl-rand-base64-32>
-NEXT_PUBLIC_API_URL=http://localhost:3001
-API_URL=http://localhost:3001
-```
-
-**Note:** `NEXT_PUBLIC_*` vars are exposed to browser, `API_URL` is server-only.
-
-## Code Style & Clean Code
+## Code Style & Standards
 
 ### Clean Code Principles (MANDATORY)
 
-**This project strictly follows Clean Code principles. All code MUST adhere to these standards:**
+**1. Single Responsibility Principle**
+- Each function/component does ONE thing well
+- Split large components into smaller sub-components
 
-#### 1. Single Responsibility Principle (SRP)
+**2. DRY (Don't Repeat Yourself)**
+- Extract repeated code to constants or functions
+- Use `THEME_CLASSES` for repeated class combinations
 
-Each function/component does ONE thing well.
+**3. Meaningful Names**
+- Use descriptive, searchable names
+- Functions: `handleUserLogin` not `h`
+- Variables: `MILLISECONDS_PER_DAY` not `d`
 
-```tsx
-// ❌ BAD: Component doing too much
-function LoginPage() {
-  return (
-    <div>
-      <div className="logo">...</div>
-      <form>...</form>
-      <div className="footer">...</div>
-    </div>
-  )
-}
+**4. Small Functions**
+- Functions should be 5-20 lines
+- Components should be < 50 lines
+- If longer, split into sub-components
 
-// ✅ GOOD: Split into focused components
-function Logo() { ... }
-function LoginForm() { ... }
-function Footer() { ... }
+**5. Constants for Magic Values**
+- No hardcoded values in logic
+- Define constants at top of file
 
-function LoginPage() {
-  return (
-    <div>
-      <Logo />
-      <LoginForm />
-      <Footer />
-    </div>
-  )
-}
-```
+**6. Proper Documentation**
+- JSDoc comments for all exported functions/components
+- Explain WHY, not WHAT
 
-#### 2. DRY (Don't Repeat Yourself)
+**7. Component Composition**
+- Break large components into smaller parts
+- Use sub-components for clarity
 
-Never duplicate code. Extract to constants or functions.
+**8. No Hardcoded Colors**
+- Always use theme system: `bg-primary` not `bg-[#10B981]`
 
-```tsx
-// ❌ BAD: Repeated classes
-<button className="bg-primary hover:bg-primary-hover text-white h-12">
-<button className="bg-primary hover:bg-primary-hover text-white h-12">
+**9. Type Safety**
+- No `any` types
+- Use proper TypeScript interfaces/types
 
-// ✅ GOOD: Use constants or theme utilities
-const buttonClasses = THEME_CLASSES.button.primary
-<button className={buttonClasses}>
-<button className={buttonClasses}>
-```
+**10. Early Returns**
+- Use guard clauses instead of nested ifs
 
-#### 3. Meaningful Names
+### File Naming Conventions
 
-Use descriptive, searchable names.
+| Type | Convention | Example |
+|------|-----------|---------|
+| Components | PascalCase | `LoginForm.tsx` |
+| Utilities | kebab-case | `api-client.ts` |
+| Types | kebab-case | `types.ts` |
+| Pages | kebab-case | `login-page.tsx` |
+| Server Actions | kebab-case | `actions.ts` |
 
-```tsx
-// ❌ BAD
-const d = 86400000
-function h(u) { ... }
-
-// ✅ GOOD
-const MILLISECONDS_PER_DAY = 86400000
-function handleUserLogin(user) { ... }
-```
-
-#### 4. Small Functions
-
-Functions should be 5-20 lines. If longer, split it.
-
-```tsx
-// ❌ BAD: 50+ line function
-function processForm() {
-  // validation logic (10 lines)
-  // API call logic (15 lines)
-  // error handling (10 lines)
-  // success handling (10 lines)
-  // redirect logic (5 lines)
-}
-
-// ✅ GOOD: Split into focused functions
-function validateForm(data) { ... }      // 5 lines
-function submitToApi(data) { ... }      // 8 lines
-function handleError(error) { ... }     // 6 lines
-function handleSuccess() { ... }        // 4 lines
-```
-
-#### 5. Constants for Magic Values
-
-No hardcoded values in logic.
-
-```tsx
-// ❌ BAD
-<input className="h-12 px-4" />
-<button className="h-12 px-6" />
-
-// ✅ GOOD
-const INPUT_CONFIG = {
-  height: "h-12",
-  padding: "px-4",
-} as const
-
-const BUTTON_CONFIG = {
-  height: "h-12",
-  padding: "px-6",
-} as const
-
-<input className={cn(INPUT_CONFIG.height, INPUT_CONFIG.padding)} />
-<button className={cn(BUTTON_CONFIG.height, BUTTON_CONFIG.padding)} />
-```
-
-#### 6. Proper Documentation
-
-All components and functions must have JSDoc comments.
-
-```tsx
-/**
- * LoginForm Component
- *
- * Handles user authentication with server-side validation.
- * Features:
- * - Email/password validation with Zod
- * - Password visibility toggle
- * - Remember me functionality
- * - OAuth integration
- *
- * @param className - Optional CSS class for container
- */
-export function LoginForm({ className }: LoginFormProps) {
-  // ...
-}
-```
-
-#### 7. Component Composition
-
-Break large components into smaller sub-components.
-
-```tsx
-// ✅ GOOD: Composable structure
-function EmailInput({ hasError }: { hasError: boolean }) { ... }
-function PasswordInput({ showPassword, onToggle }: Props) { ... }
-function SubmitButton() { ... }
-
-function LoginForm() {
-  return (
-    <form>
-      <EmailInput hasError={hasEmailError} />
-      <PasswordInput showPassword={show} onToggle={toggle} />
-      <SubmitButton />
-    </form>
-  )
-}
-```
-
-#### 8. No Hardcoded Colors
-
-Always use theme system.
-
-```tsx
-// ❌ BAD
-<div className="bg-[#10B981] text-[#FFFFFF]">
-
-// ✅ GOOD
-<div className="bg-primary text-white">
-```
-
-#### 9. Type Safety
-
-No `any`. Use proper TypeScript types.
-
-```tsx
-// ❌ BAD
-function process(data: any) { ... }
-
-// ✅ GOOD
-interface UserData {
-  id: string
-  email: string
-}
-function process(data: UserData) { ... }
-```
-
-#### 10. Early Returns
-
-Use guard clauses instead of nested ifs.
-
-```tsx
-// ❌ BAD
-function processUser(user) {
-  if (user) {
-    if (user.isActive) {
-      if (user.hasPermission) {
-        // process
-      }
-    }
-  }
-}
-
-// ✅ GOOD
-function processUser(user) {
-  if (!user) return;
-  if (!user.isActive) return;
-  if (!user.hasPermission) return;
-
-  // process
-}
-```
-
-### File Naming
-
-- **Components:** PascalCase (e.g., `LoginForm.tsx`)
-- **Utilities:** kebab-case (e.g., `api-client.ts`)
-- **Types:** kebab-case (e.g., `types.ts`)
-- **Pages:** kebab-case (e.g., `login-page.tsx`)
-- **Server Actions:** kebab-case (e.g., `actions.ts`)
-
-### File Structure
-
-Organize files with clear sections:
+### File Structure Template
 
 ```typescript
 // ============================================================================
 // IMPORTS
 // ============================================================================
 
-import { ... } from "react"
-import { ... } from "@/shared/..."
+import { useState } from "react"
+import { Button } from "@/shared/presentation/components/ui/button"
 
 // ============================================================================
 // CONSTANTS
 // ============================================================================
 
-const CONFIG = { ... } as const
+const CONFIG = {
+  height: "h-12",
+  padding: "px-4",
+} as const
 
 // ============================================================================
 // TYPES
 // ============================================================================
 
-interface Props { ... }
+interface Props {
+  title: string
+}
 
 // ============================================================================
 // SUB-COMPONENTS
@@ -881,7 +387,7 @@ function SubComponent() { ... }
 // MAIN COMPONENT
 // ============================================================================
 
-export function MainComponent() { ... }
+export function MainComponent({ title }: Props) { ... }
 ```
 
 ### Import Order
@@ -892,87 +398,297 @@ export function MainComponent() { ... }
 4. Shared (`@/shared/...`)
 5. Relative imports (`./`, `../`)
 
-```tsx
-// ✅ GOOD import order
-import { useState, useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { Button } from "@/shared/presentation/components/ui/button";
-import { THEME_CLASSES } from "@/shared/utils/theme";
-import { loginAction } from "../../application/actions";
-import { cn } from "@/shared/utils/cn";
+---
+
+## Common Tasks
+
+### Get Current User Session
+
+**Server Component:**
+```typescript
+import { auth } from "@/features/authentication";
+const session = await auth();
 ```
 
-## Common Pitfalls
+**Client Component:**
+```typescript
+import { useSession } from "next-auth/react";
+const { data: session } = useSession();
+```
 
-### NextAuth Type Errors
+### Make Authenticated API Request
 
-If you see "Property 'accessToken' does not exist on Session":
+**Server Component:**
+```typescript
+import { apiFetch } from "@/shared/infrastructure/http/api-client";
+const data = await apiFetch("/endpoint"); // Token auto-injected
+```
 
-- Check `next-auth.d.ts` in project root
-- Ensure it's included in `tsconfig.json`
-- Restart TypeScript server
+**Client Component:**
+```typescript
+const { data: session } = useSession();
+const data = await apiFetch("/endpoint", { token: session?.accessToken });
+```
 
-### API_URL Not Defined
+### Get Organization Context
 
-- Check `.env.local` exists
-- Verify `API_URL` or `NEXT_PUBLIC_API_URL` is set
-- Restart dev server after changing env vars
+**Using OrgContextGate:**
+```typescript
+<OrgContextGate>
+  {(orgId) => <MyComponent organizationId={orgId} />}
+</OrgContextGate>
+```
 
-### Token Expired Errors
+**Using Zustand Store:**
+```typescript
+const { organizationId } = useOrgStore();
+```
 
-- Access token expires in 15 min (configurable in `next-auth-provider.ts`)
-- Refresh should happen automatically
-- If refresh fails, user is logged out (check backend)
+### Add New Route
 
-### Middleware Redirect Loops
+1. Create feature page component
+2. Create app route: `app/(authenticated)/my-route/page.tsx`
+3. Add to sidebar navigation
+4. Route is automatically protected by middleware
 
-- Ensure protected routes are in `matcher` array
-- Check middleware logic doesn't redirect to itself
-- Use `curl -v` to debug redirect chains
+### Use Theme System
 
-## Best Practices Checklist
+```typescript
+import { THEME_CLASSES } from "@/shared/utils/theme";
+import { cn } from "@/shared/utils/cn";
 
-Before committing code, ensure:
+<button className={THEME_CLASSES.button.primary}>
+<input className={cn(THEME_CLASSES.input.default, className)} />
+```
 
-- [ ] **No hardcoded colors** - Use theme system (`bg-primary`, not `bg-[#10B981]`)
-- [ ] **Server Actions for forms** - Use `useActionState`, not client-side fetch
-- [ ] **Small components** - Each component < 50 lines, functions < 20 lines
-- [ ] **Constants defined** - No magic numbers or repeated values
-- [ ] **JSDoc comments** - All exported functions/components documented
-- [ ] **Proper TypeScript** - No `any`, strict types
-- [ ] **THEME_CLASSES used** - For complex class combinations
-- [ ] **Component composition** - Break down large components
-- [ ] **Meaningful names** - Clear, descriptive variable/function names
-- [ ] **Clean imports** - Organized by section (React, external, shared, relative)
+---
+
+## Troubleshooting
+
+### Common Issues Quick Reference
+
+| Problem | Solution | Details |
+|---------|----------|---------|
+| NextAuth type errors | Check `next-auth.d.ts` exists | [Auth Docs](src/features/authentication/CLAUDE.md#common-issues) |
+| Map not rendering | Verify MapTiler API key | [Map Docs](src/features/map/CLAUDE.md#common-issues) |
+| Token expired errors | Check refresh endpoint | [Auth Docs](src/features/authentication/CLAUDE.md#common-issues) |
+| Stats not loading | Verify backend endpoint | [Dashboard Docs](src/features/dashboard/CLAUDE.md#common-issues) |
+| API_URL not defined | Check `.env.local` | See [Environment Variables](#environment-variables) |
+| Middleware redirect loops | Check matcher config | [Auth Docs](src/features/authentication/CLAUDE.md#middleware-integration) |
+
+### Debug Tools
+
+**Server-side:**
+```typescript
+console.log("Debug:", data); // Logs to terminal
+```
+
+**Client-side:**
+```typescript
+console.log("Debug:", data); // Logs to browser console
+```
+
+**Session:**
+```typescript
+// Server
+const session = await auth();
+console.log("Session:", session);
+
+// Client
+const { data: session } = useSession();
+console.log("Session:", session);
+```
+
+### Get Help
+
+For detailed troubleshooting, see:
+- [Authentication Issues](src/features/authentication/CLAUDE.md#common-issues)
+- [Dashboard Issues](src/features/dashboard/CLAUDE.md#common-issues)
+- [Map Issues](src/features/map/CLAUDE.md#common-issues)
+- [Shared Module Issues](src/shared/CLAUDE.md#common-patterns)
+
+---
+
+## Quick Reference
+
+### Common Imports
+
+```typescript
+// Authentication
+import { auth } from "@/features/authentication";
+import { useSession } from "next-auth/react";
+
+// API Client
+import { apiFetch } from "@/shared/infrastructure/http/api-client";
+
+// UI Components
+import { Button } from "@/shared/presentation/components/ui/button";
+import { Input } from "@/shared/presentation/components/ui/input";
+import { Card } from "@/shared/presentation/components/ui/card";
+
+// Theme & Utils
+import { cn } from "@/shared/utils/cn";
+import { THEME_CLASSES } from "@/shared/utils/theme";
+
+// Store
+import { useOrgStore } from "@/shared/stores/org-store";
+
+// Organization Context
+import { OrgContextGate } from "@/shared/presentation/components/org-context-gate";
+
+// Server Actions
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+
+// Icons
+import { User, MapPin, Home } from "lucide-react";
+```
+
+### Common Patterns
+
+**Server Component with Auth:**
+```typescript
+import { auth } from "@/features/authentication";
+
+export async function MyPage() {
+  const session = await auth();
+  const data = await apiFetch("/endpoint");
+  return <MyComponent data={data} />;
+}
+```
+
+**Client Form with Server Action:**
+```typescript
+"use client";
+import { useActionState, useFormStatus } from "react";
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return <Button disabled={pending}>Submit</Button>;
+}
+
+export function MyForm() {
+  const [state, formAction] = useActionState(myAction, null);
+  return (
+    <form action={formAction}>
+      <Input name="field" />
+      <SubmitButton />
+    </form>
+  );
+}
+```
+
+**Organization-Aware Component:**
+```typescript
+<OrgContextGate>
+  {(orgId) => <MyFeatureContent organizationId={orgId} />}
+</OrgContextGate>
+```
+
+### Best Practices Checklist
+
+Before committing:
+
+- [ ] No hardcoded colors (use theme system)
+- [ ] Server Actions for forms (not client-side fetch)
+- [ ] Small components (< 50 lines)
+- [ ] Constants defined (no magic numbers)
+- [ ] JSDoc comments on exports
+- [ ] No `any` types
+- [ ] THEME_CLASSES used
+- [ ] Component composition applied
+- [ ] Meaningful names
+- [ ] Clean imports (organized by section)
+
+### Key Files Reference
+
+| File | Purpose |
+|------|---------|
+| `next-auth.d.ts` | NextAuth type augmentation |
+| `src/middleware.ts` | Route protection |
+| `src/app/layout.tsx` | Root layout, providers |
+| `src/shared/config/theme.ts` | Theme constants |
+| `src/app/globals.css` | CSS variables |
+| `components.json` | shadcn/ui config |
+| `tsconfig.json` | TypeScript config |
+| `.env.local` | Environment variables |
+
+### Resources
+
+- **Next.js 16:** https://nextjs.org/docs
+- **React 19:** https://react.dev
+- **NextAuth.js v5:** https://authjs.dev
+- **Tailwind CSS v4:** https://tailwindcss.com
+- **shadcn/ui:** https://ui.shadcn.com
+- **MapLibre GL JS:** https://maplibre.org
+- **Zod:** https://zod.dev
+- **Zustand:** https://zustand.docs.pmnd.rs
+
+---
 
 ## Backend Contract
 
-The frontend expects specific response formats from the NestJS backend:
+The frontend expects specific response formats from the NestJS backend.
 
-**POST /auth/login:**
+### Authentication Endpoints
 
+**POST /auth/login**
 ```json
 {
   "accessToken": "string",
   "refreshToken": "string",
-  "user": {
-    "id": "string",
-    "email": "string",
-    "name": "string?",
-    "organizationId": "string?",
-    "role": "string?"
-  }
+  "user": { "id": "string", "email": "string", "organizationId": "string" }
 }
 ```
 
-**POST /auth/refresh:**
-
+**POST /auth/refresh**
 ```json
-{
-  "accessToken": "string",
-  "refreshToken": "string"
-}
+{ "accessToken": "string", "refreshToken": "string" }
 ```
 
-**GET /auth/me:**
-Returns the `JwtUser` object (from `@CurrentUser()` decorator in NestJS)
+**GET /auth/me**
+```json
+{ "id": "string", "email": "string", "organizationId": "string", "role": "string" }
+```
+
+### Dashboard Endpoints
+
+- `GET /organizations/:orgId/dashboard/stats` - Dashboard statistics
+- `GET /organizations/:orgId/insights/critical-alerts` - Critical alerts
+- `GET /organizations/:orgId/insights/paddock-state-distribution` - State distribution
+
+### Map Endpoints
+
+- `GET /organizations/:orgId/paddocks` - List paddocks
+- `POST /organizations/:orgId/paddocks` - Create paddock
+- `PUT /organizations/:orgId/paddocks/:id` - Update paddock
+- `DELETE /organizations/:orgId/paddocks/:id` - Delete paddock
+- Similar endpoints for water points
+
+For detailed contracts, see feature-specific documentation.
+
+---
+
+## Project Conventions
+
+1. **No `any` types** - Always use proper TypeScript types
+2. **Server Components by default** - Only use `"use client"` when necessary
+3. **Zod for validation** - Define schemas in domain layer
+4. **Theme system required** - Never hardcode colors
+5. **Clean Code principles** - Small functions, meaningful names, DRY
+6. **Feature-based structure** - Keep features isolated and independent
+7. **Server Actions for mutations** - Use for all form submissions
+8. **Organization context required** - Most features need `organizationId`
+9. **Error handling** - Use try/catch and display user-friendly messages
+10. **Accessibility** - Labels, ARIA attributes, semantic HTML
+
+---
+
+## Next Steps
+
+1. **Explore features:** Read feature-specific CLAUDE.md files
+2. **Review architecture:** Understand dependency rules
+3. **Check examples:** See common patterns in existing code
+4. **Start coding:** Follow the conventions and patterns
+
+**Happy coding! 🚀**

@@ -64,7 +64,7 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
     id: "paddocks",
     label: "Potreros",
     icon: Grid3x3,
-    href: "/potreros",
+    href: "/paddocks",
   },
   {
     id: "lots",
@@ -102,7 +102,7 @@ const NAV_ITEM_CONFIG = {
 function getActiveSidebarItem(pathname: string): string {
   if (pathname === "/") return "dashboard";
   if (pathname.startsWith("/map")) return "map";
-  if (pathname.startsWith("/potreros")) return "paddocks";
+  if (pathname.startsWith("/paddocks")) return "paddocks";
   if (pathname.startsWith("/herd-groups")) return "lots";
   if (pathname.startsWith("/reportes")) return "reports";
   if (pathname.startsWith("/alerts")) return "dashboard"; // Alerts are part of dashboard

@@ -10,11 +10,11 @@ const HERO_IMAGE_URL =
 
 const HERO_CONTENT = {
   title: {
-    line1: "Empowering Agriculture",
-    line2: "Through Technology",
+    line1: "Potenciando la Agricultura",
+    line2: "a través de la Tecnología",
   },
   description:
-    "Join thousands of farmers optimizing their yield and business operations every day.",
+    "Únete a miles de productores que optimizan su rendimiento y operaciones cada día.",
 } as const
 
 // ============================================================================
@@ -35,7 +35,7 @@ function HeroBackground() {
           backgroundImage: `url('${HERO_IMAGE_URL}')`,
         }}
         role="img"
-        aria-label="Agricultural field at sunset"
+        aria-label="Campo agrícola al atardecer"
       />
 
       {/* Gradient Overlay */}

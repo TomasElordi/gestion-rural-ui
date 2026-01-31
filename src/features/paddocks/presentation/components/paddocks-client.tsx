@@ -1,0 +1,93 @@
+// ============================================================================
+// PADDOCKS CLIENT COMPONENT
+// ============================================================================
+// Client-side orchestrator for the paddocks page
+// Manages modal state, table interactions, and CRUD operations
+
+"use client";
+
+import { PageHeader } from "./page-header";
+import { PaddocksTable } from "./paddocks-table";
+import { PaddockFormModal } from "./paddock-form-modal";
+import { PaddockDetailsPanel } from "./paddock-details-panel";
+import { DeleteConfirmationModal } from "./delete-confirmation-modal";
+import { useModalState } from "../hooks/use-modal-state";
+import { usePaddockActions } from "../hooks/use-paddock-actions";
+import type { Paddock } from "../../domain/types";
+
+// ============================================================================
+// TYPES
+// ============================================================================
+
+interface PaddocksClientProps {
+  initialPaddocks: Paddock[];
+}
+
+// ============================================================================
+// COMPONENT
+// ============================================================================
+
+/**
+ * Client component orchestrating the paddocks page
+ */
+export function PaddocksClient({ initialPaddocks }: PaddocksClientProps) {
+  // Modal state management
+  const {
+    type,
+    paddock,
+    openCreateModal,
+    openEditModal,
+    openViewModal,
+    openDeleteModal,
+    closeModal,
+  } = useModalState();
+
+  // Action handlers
+  const { handleDelete } = usePaddockActions({
+    onActionComplete: closeModal,
+  });
+
+  // Handle edit from details panel
+  const handleEditFromDetails = (selectedPaddock: Paddock) => {
+    openEditModal(selectedPaddock);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <PageHeader />
+
+      {/* Paddocks Table */}
+      <PaddocksTable
+        paddocks={initialPaddocks}
+        onView={openViewModal}
+        onEdit={openEditModal}
+        onDelete={openDeleteModal}
+      />
+
+      {/* Create/Edit Modal */}
+      <PaddockFormModal
+        isOpen={type === "create" || type === "edit"}
+        onClose={closeModal}
+        mode={type === "create" ? "create" : "edit"}
+        paddock={paddock}
+      />
+
+      {/* Details Panel */}
+      <PaddockDetailsPanel
+        isOpen={type === "view"}
+        onClose={closeModal}
+        paddock={paddock}
+        onEdit={handleEditFromDetails}
+      />
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmationModal
+        isOpen={type === "delete"}
+        onClose={closeModal}
+        paddock={paddock}
+        onConfirm={handleDelete}
+      />
+    </div>
+  );
+}

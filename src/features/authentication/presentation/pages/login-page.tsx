@@ -1,12 +1,12 @@
-import { LoginForm } from "../components/login-form"
-import { cn } from "@/shared/utils/cn"
+import { LoginForm } from "../components/login-form";
+import { cn } from "@/shared/utils/cn";
 
 // ============================================================================
 // CONSTANTS
 // ============================================================================
 
 const HERO_IMAGE_URL =
-  "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=2070&auto=format&fit=crop"
+  "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=2070&auto=format&fit=crop";
 
 const HERO_CONTENT = {
   title: {
@@ -15,7 +15,7 @@ const HERO_CONTENT = {
   },
   description:
     "Únete a miles de productores que optimizan su rendimiento y operaciones cada día.",
-} as const
+} as const;
 
 // ============================================================================
 // SUB-COMPONENTS
@@ -41,7 +41,7 @@ function HeroBackground() {
       {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent" />
     </>
-  )
+  );
 }
 
 /**
@@ -60,7 +60,7 @@ function HeroContent() {
         {HERO_CONTENT.description}
       </p>
     </div>
-  )
+  );
 }
 
 /**
@@ -72,14 +72,14 @@ function HeroSection() {
     <div
       className={cn(
         "hidden lg:flex lg:w-1/2",
-        "bg-gradient-to-br from-[var(--gradient-hero-from)] via-[var(--gradient-hero-via)] to-[var(--gradient-hero-to)]",
+        "bg-linear-to-br from-(--gradient-hero-from) via-(--gradient-hero-via) to-(--gradient-hero-to)",
         "relative overflow-hidden"
       )}
     >
       <HeroBackground />
       <HeroContent />
     </div>
-  )
+  );
 }
 
 /**
@@ -91,7 +91,7 @@ function FormSection() {
     <div className="flex-1 flex items-center justify-center p-8 bg-background">
       <LoginForm />
     </div>
-  )
+  );
 }
 
 // ============================================================================
@@ -118,5 +118,5 @@ export function LoginPage() {
       <HeroSection />
       <FormSection />
     </div>
-  )
+  );
 }

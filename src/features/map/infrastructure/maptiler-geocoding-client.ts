@@ -42,8 +42,6 @@ const DEFAULT_LIMIT = 5;
  * @example
  * ```typescript
  * const results = await geocodeSearch("Buenos Aires");
- * console.log(results[0].placeName); // "Buenos Aires, Argentina"
- * console.log(results[0].center); // [-58.3816, -34.6037]
  * ```
  */
 export async function geocodeSearch(
@@ -64,7 +62,10 @@ export async function geocodeSearch(
 
   // Add proximity bias if provided (prioritize results near this location)
   if (options.proximity) {
-    params.append("proximity", `${options.proximity[0]},${options.proximity[1]}`);
+    params.append(
+      "proximity",
+      `${options.proximity[0]},${options.proximity[1]}`
+    );
   }
 
   // Add bounding box filter if provided
@@ -93,7 +94,10 @@ export async function geocodeSearch(
       const errorData = await response.json().catch(() => ({}));
 
       // Check for API key configuration error
-      if (response.status === 500 && errorData.error?.includes("not configured")) {
+      if (
+        response.status === 500 &&
+        errorData.error?.includes("not configured")
+      ) {
         throw new GeocodingApiKeyError();
       }
 
@@ -195,7 +199,6 @@ function transformMapTilerResponse(data: any): GeocodingResult[] {
  * @example
  * ```typescript
  * const result = await reverseGeocode([-58.3816, -34.6037]);
- * console.log(result.placeName); // "Buenos Aires, Argentina"
  * ```
  */
 export async function reverseGeocode(

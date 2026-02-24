@@ -1,14 +1,4 @@
-import { cn } from "@/shared/utils/cn"
-import { THEME_CLASSES } from "@/shared/utils/theme"
-import { Button } from "@/shared/presentation/components/ui/button"
-
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
-const BUTTON_CONFIG = {
-  height: "h-12",
-} as const
+import { Button } from "@/shared/presentation/components/ui/button";
 
 // ============================================================================
 // COMPONENT
@@ -33,16 +23,7 @@ export function LoginOAuth() {
       </div>
 
       {/* Google Button */}
-      <Button
-        type="button"
-        variant="outline"
-        className={cn(
-          "w-full",
-          BUTTON_CONFIG.height,
-          "font-medium",
-          THEME_CLASSES.button.outline
-        )}
-      >
+      <Button type="button" variant="outline" disabled className="w-full">
         <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" aria-hidden="true">
           <path
             fill="#4285F4"
@@ -64,5 +45,5 @@ export function LoginOAuth() {
         Google
       </Button>
     </div>
-  )
+  );
 }

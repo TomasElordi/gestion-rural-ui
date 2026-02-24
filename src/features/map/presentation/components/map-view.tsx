@@ -12,7 +12,10 @@ import { useMapDrawing } from "../hooks/use-map-drawing";
 import { useMapModes } from "../hooks/use-map-modes";
 import { useMapActions } from "../hooks/use-map-actions";
 import { useMapLayerSync } from "../hooks/use-map-layer-sync";
-import { registerMovementAction, type MovementData } from "@/features/grazing-events";
+import {
+  registerMovementAction,
+  type MovementData,
+} from "@/features/grazing-events";
 import { farmsApiClient } from "@/features/farms/infrastructure/farms-api-client";
 import type { Farm } from "@/features/farms/domain/types";
 import { useSession } from "next-auth/react";
@@ -27,7 +30,11 @@ import {
   type PaddockFormData,
   type WaterPointFormData,
 } from "./index";
-import type { GeoJSONPolygon, GeoJSONPoint, WaterPointType } from "../../domain/types";
+import type {
+  GeoJSONPolygon,
+  GeoJSONPoint,
+  WaterPointType,
+} from "../../domain/types";
 import type { MapMode } from "../types/map-internal-types";
 import type { GeocodingResult } from "../../domain/geocoding-types";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
@@ -58,7 +65,6 @@ interface MapViewProps {
  * @param farmId - The farm ID to display map layers for
  */
 export function MapView({ farmId }: MapViewProps) {
-  console.log("🔄 [MapView] Component rendering", { farmId });
   // ============================================================================
   // STATE MANAGEMENT
   // ============================================================================
@@ -76,12 +82,10 @@ export function MapView({ farmId }: MapViewProps) {
       if (!farmId || !session?.accessToken) return;
 
       try {
-        console.log("🏡 [MapView] Loading farm data", { farmId });
-        const farmData = await farmsApiClient.getFarmById(farmId, session.accessToken);
-        console.log("✅ [MapView] Farm data loaded", {
+        const farmData = await farmsApiClient.getFarmById(
           farmId,
-          center: farmData.center
-        });
+          session.accessToken
+        );
         setFarm(farmData);
       } catch (error) {
         console.error("❌ [MapView] Error loading farm:", error);
@@ -142,7 +146,11 @@ export function MapView({ farmId }: MapViewProps) {
     onGeometryUpdated: handleGeometryUpdated,
   });
 
-  const { map, draw, initializeMap: baseInitializeMap } = useMapInstance({
+  const {
+    map,
+    draw,
+    initializeMap: baseInitializeMap,
+  } = useMapInstance({
     onDrawCreate: handleDrawCreate,
     onDrawUpdate: handleDrawUpdate,
   });
@@ -150,12 +158,9 @@ export function MapView({ farmId }: MapViewProps) {
   // Wrap initializeMap to pass farm center
   const initializeMap = useCallback(
     (container: HTMLDivElement | null) => {
-      const center = farm?.center ? [farm.center.lng, farm.center.lat] as [number, number] : undefined;
-      console.log("🏡 [MapView] Initializing map with farm center", {
-        farmId,
-        farmName: farm?.name,
-        center,
-      });
+      const center = farm?.center
+        ? ([farm.center.lng, farm.center.lat] as [number, number])
+        : undefined;
       baseInitializeMap(container, center);
     },
     [baseInitializeMap, farm, farmId]
@@ -197,48 +202,47 @@ export function MapView({ farmId }: MapViewProps) {
   // ACTION HANDLERS
   // ============================================================================
 
-  const { submitPaddockForm, submitWaterPointForm, deletePaddock, deleteWaterPoint } = useMapActions(
-    {
-      farmId,
-      map,
-      draw,
-      callbacks: {
-        onSuccess: () => {
-          actions.resetDrawingState();
-          actions.resetSelectionState();
-        },
-        onError: (error: string) => {
-          actions.setDeleteError(error);
-        },
-        refetch,
+  const {
+    submitPaddockForm,
+    submitWaterPointForm,
+    deletePaddock,
+    deleteWaterPoint,
+  } = useMapActions({
+    farmId,
+    map,
+    draw,
+    callbacks: {
+      onSuccess: () => {
+        actions.resetDrawingState();
+        actions.resetSelectionState();
       },
-    }
-  );
+      onError: (error: string) => {
+        actions.setDeleteError(error);
+      },
+      refetch,
+    },
+  });
 
   // ============================================================================
   // SELECTION HANDLERS
   // ============================================================================
 
   const handlePaddockClick = useCallback(
-    (paddock: typeof paddocks[0]) => {
-      console.log("🔵 [handlePaddockClick] Starting", { paddockId: paddock.id, paddockName: paddock.name });
+    (paddock: (typeof paddocks)[0]) => {
       actions.selectPaddock(paddock);
       actions.setPanelOpen(true);
       actions.setWaterPointPanelOpen(false);
       actions.selectWaterPoint(null);
-      console.log("✅ [handlePaddockClick] Completed");
     },
     [actions]
   );
 
   const handleWaterPointClick = useCallback(
-    (waterPoint: typeof waterPoints[0]) => {
-      console.log("🔵 [handleWaterPointClick] Starting", { waterPointId: waterPoint.id, waterPointName: waterPoint.name });
+    (waterPoint: (typeof waterPoints)[0]) => {
       actions.selectWaterPoint(waterPoint);
       actions.setWaterPointPanelOpen(true);
       actions.setPanelOpen(false);
       actions.selectPaddock(null);
-      console.log("✅ [handleWaterPointClick] Completed");
     },
     [actions]
   );
@@ -320,7 +324,9 @@ export function MapView({ farmId }: MapViewProps) {
       actions.resetDeleteState();
       actions.resetSelectionState();
     } catch (error) {
-      actions.setDeleteError(error instanceof Error ? error.message : "Error al eliminar");
+      actions.setDeleteError(
+        error instanceof Error ? error.message : "Error al eliminar"
+      );
     } finally {
       actions.setIsDeleting(false);
     }
@@ -409,12 +415,6 @@ export function MapView({ farmId }: MapViewProps) {
     (result: GeocodingResult) => {
       if (!map.current) return;
 
-      console.log("🔍 [handleSearchResultSelect] Flying to location", {
-        placeName: result.placeName,
-        center: result.center,
-        bbox: result.bbox,
-      });
-
       if (result.bbox) {
         // Fit to bounding box with padding
         map.current.fitBounds(
@@ -440,10 +440,6 @@ export function MapView({ farmId }: MapViewProps) {
     (coordinates: [number, number]) => {
       if (!map.current) return;
 
-      console.log("📍 [handleGeolocationFound] Flying to user location", {
-        coordinates,
-      });
-
       map.current.flyTo({
         center: coordinates,
         zoom: 15,
@@ -464,9 +460,7 @@ export function MapView({ farmId }: MapViewProps) {
 
       {/* Search Box - Top Right */}
       <div className="absolute top-4 right-4 z-10 w-80 pr-16">
-        <MapSearch
-          onResultSelect={handleSearchResultSelect}
-        />
+        <MapSearch onResultSelect={handleSearchResultSelect} />
       </div>
 
       {/* Geolocation Button - Bottom Right */}
@@ -539,7 +533,9 @@ export function MapView({ farmId }: MapViewProps) {
               }
             : undefined
         }
-        waterPointMode={state.mapMode === "edit-water-point" ? "edit" : "create"}
+        waterPointMode={
+          state.mapMode === "edit-water-point" ? "edit" : "create"
+        }
         onWaterPointFormClose={() => actions.setWaterPointFormModalOpen(false)}
         onWaterPointFormSubmit={handleWaterPointFormSubmit}
         isGrazingEventFormOpen={state.isGrazingEventFormModalOpen}
@@ -547,7 +543,9 @@ export function MapView({ farmId }: MapViewProps) {
         paddocks={paddocks}
         grazingEvents={grazingEvents}
         selectedPaddock={state.selectedPaddock}
-        onGrazingEventFormClose={() => actions.setGrazingEventFormModalOpen(false)}
+        onGrazingEventFormClose={() =>
+          actions.setGrazingEventFormModalOpen(false)
+        }
         onGrazingEventFormSubmit={handleGrazingEventFormSubmit}
         isDeleteOpen={state.showDeleteConfirm}
         isDeleting={state.isDeleting}

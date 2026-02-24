@@ -1,26 +1,26 @@
-"use client"
+"use client";
 
-import { useState, useActionState, useEffect } from "react"
-import { useSearchParams } from "next/navigation"
-import { cn } from "@/shared/utils/cn"
-import { loginAction } from "../../application/actions"
-import { LoginLogo } from "./login-logo"
-import { LoginHeader } from "./login-header"
-import { LoginEmailInput } from "./login-email-input"
-import { LoginPasswordInput } from "./login-password-input"
-import { LoginControls } from "./login-controls"
-import { LoginError } from "./login-error"
-import { LoginSubmitButton } from "./login-submit-button"
-import { LoginOAuth } from "./login-oauth"
-import { LoginFooter } from "./login-footer"
-import { toast } from "sonner"
+import { useState, useActionState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { cn } from "@/shared/utils/cn";
+import { loginAction } from "../../application/actions";
+import { LoginLogo } from "./login-logo";
+import { LoginHeader } from "./login-header";
+import { LoginEmailInput } from "./login-email-input";
+import { LoginPasswordInput } from "./login-password-input";
+import { LoginControls } from "./login-controls";
+import { LoginError } from "./login-error";
+import { LoginSubmitButton } from "./login-submit-button";
+import { LoginOAuth } from "./login-oauth";
+import { LoginFooter } from "./login-footer";
+import { toast } from "sonner";
 
 // ============================================================================
 // TYPES
 // ============================================================================
 
 interface LoginFormProps {
-  className?: string
+  className?: string;
 }
 
 // ============================================================================
@@ -41,30 +41,30 @@ interface LoginFormProps {
  * @param className - Optional CSS class name for the container
  */
 export function LoginForm({ className }: LoginFormProps) {
-  const searchParams = useSearchParams()
-  const [formState, formAction] = useActionState(loginAction, null)
-  const [showPassword, setShowPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
+  const searchParams = useSearchParams();
+  const [formState, formAction] = useActionState(loginAction, null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   // Show success toasts based on query params
   useEffect(() => {
-    const resetSuccess = searchParams.get("reset") === "success"
-    const registeredSuccess = searchParams.get("registered") === "success"
+    const resetSuccess = searchParams.get("reset") === "success";
+    const registeredSuccess = searchParams.get("registered") === "success";
 
     if (resetSuccess) {
       toast.success("¡Contraseña restablecida con éxito!", {
         description: "Ahora puedes iniciar sesión con tu nueva contraseña.",
         duration: 5000,
-      })
+      });
     }
 
     if (registeredSuccess) {
       toast.success("¡Cuenta creada con éxito!", {
         description: "Inicia sesión para acceder a tu cuenta.",
         duration: 5000,
-      })
+      });
     }
-  }, [searchParams])
+  }, [searchParams]);
 
   return (
     <div className={cn("w-full max-w-md space-y-8", className)}>
@@ -102,5 +102,5 @@ export function LoginForm({ className }: LoginFormProps) {
 
       <LoginFooter />
     </div>
-  )
+  );
 }

@@ -36,12 +36,14 @@ authentication/
 ### NextAuth Provider (`infrastructure/next-auth-provider.ts`)
 
 **Key configurations:**
+
 - **Access Token Expiry:** 15 minutes
 - **Refresh Token Expiry:** 30 days
 - **Cookie Strategy:** HttpOnly, Secure (prod), SameSite=Lax
 - **Session Strategy:** JWT (no database)
 
 **Callbacks:**
+
 - `jwt()` - Stores tokens in JWT, handles refresh
 - `session()` - Exposes minimal data to client
 - `authorize()` - Validates credentials with backend
@@ -79,9 +81,6 @@ export async function MyPage() {
   if (!session) {
     redirect("/login");
   }
-
-  console.log("User:", session.user);
-  console.log("Organization:", session.user.organizationId);
 
   return <div>Welcome {session.user.email}</div>;
 }
@@ -169,6 +168,7 @@ export async function loginAction(
 ### POST /auth/login
 
 **Request:**
+
 ```json
 {
   "email": "user@example.com",
@@ -177,6 +177,7 @@ export async function loginAction(
 ```
 
 **Response:**
+
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
@@ -194,6 +195,7 @@ export async function loginAction(
 ### POST /auth/refresh
 
 **Request:**
+
 ```json
 {
   "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
@@ -201,6 +203,7 @@ export async function loginAction(
 ```
 
 **Response:**
+
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
@@ -211,11 +214,13 @@ export async function loginAction(
 ### GET /auth/me
 
 **Headers:**
+
 ```
 Authorization: Bearer <access_token>
 ```
 
 **Response:**
+
 ```json
 {
   "id": "user-123",
@@ -259,6 +264,7 @@ export default auth(async function middleware(req: NextRequest) {
 **Problem:** `Property 'accessToken' does not exist on type 'Session'`
 
 **Solution:**
+
 - Ensure `next-auth.d.ts` exists in project root
 - Check it's included in `tsconfig.json`
 - Restart TypeScript server
@@ -268,6 +274,7 @@ export default auth(async function middleware(req: NextRequest) {
 **Problem:** User keeps getting logged out
 
 **Solutions:**
+
 - Check backend `/auth/refresh` endpoint is working
 - Verify refresh token hasn't expired (30 days default)
 - Check `refreshAccessToken()` function in `next-auth-provider.ts:79`
@@ -278,6 +285,7 @@ export default auth(async function middleware(req: NextRequest) {
 **Problem:** User logs in but session disappears on refresh
 
 **Solutions:**
+
 - Check cookies are being set (browser DevTools → Application → Cookies)
 - Verify `NEXTAUTH_URL` matches your domain
 - Ensure `NEXTAUTH_SECRET` is set correctly
@@ -288,6 +296,7 @@ export default auth(async function middleware(req: NextRequest) {
 **Problem:** Login page keeps redirecting to itself
 
 **Solutions:**
+
 - Check middleware matcher excludes `/login`
 - Verify session callback returns correct data
 - Debug with `curl -v` to see redirect chain
@@ -315,6 +324,7 @@ export type { LoginFormState } from "./application/actions";
 ## Testing Tips
 
 **Manual Testing:**
+
 1. Test login with valid credentials
 2. Test login with invalid credentials
 3. Test session persistence after refresh
@@ -324,6 +334,7 @@ export type { LoginFormState } from "./application/actions";
 7. Test redirect after login
 
 **Debug Commands:**
+
 ```bash
 # Check session on server
 curl -v http://localhost:3000/api/auth/session

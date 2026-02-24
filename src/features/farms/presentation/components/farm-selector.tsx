@@ -5,7 +5,13 @@
 // ============================================================================
 
 import { useState, useEffect, useTransition } from "react";
-import { MapPin, ChevronDown, Check } from "lucide-react";
+import {
+  MapPin,
+  ChevronDown,
+  Check,
+  ChevronsDownUp,
+  ChevronsUpDown,
+} from "lucide-react";
 import { cn } from "@/shared/utils/cn";
 import {
   DropdownMenu,
@@ -88,7 +94,7 @@ export function FarmSelector({
       <button
         className={cn(
           "flex items-center gap-2 px-4 py-2 rounded-xl group",
-          "bg-slate-50 border border-slate-200",
+          "bg-[#2d3a35] border border-[#3a5249]",
           "transition-colors",
           SELECTOR_CONFIG.buttonHeight,
           SELECTOR_CONFIG.minWidth,
@@ -97,7 +103,7 @@ export function FarmSelector({
         disabled
       >
         <MapPin className="w-4 h-4 text-slate-500" />
-        <span className="font-semibold text-slate-700 flex-1 text-left truncate">
+        <span className="font-semibold text-slate-700 flex-1 text-left text-ellipsis">
           Cargando...
         </span>
         <ChevronDown className="w-4 h-4 text-slate-400 flex-shrink-0" />
@@ -110,20 +116,27 @@ export function FarmSelector({
       <DropdownMenuTrigger asChild>
         <button
           className={cn(
-            "flex items-center gap-2 px-4 py-2 rounded-xl group",
-            "bg-slate-50 border border-slate-200 hover:bg-slate-100",
-            "transition-colors",
+            "flex items-center gap-2 px-1 py-6 rounded-md group",
+            "bg-[#2d3a35] hover:bg-[#3a5249] text-white",
+            "transition-colors hover:cursor-pointer",
             SELECTOR_CONFIG.buttonHeight,
-            SELECTOR_CONFIG.minWidth,
-            isPending && "opacity-50 cursor-wait"
+            // SELECTOR_CONFIG.minWidth,
+            isPending && "opacity-50 cursor-wait",
+            "w-full"
           )}
           disabled={isPending || isEmpty}
         >
-          <MapPin className="w-4 h-4 text-slate-500" />
-          <span className="font-semibold text-slate-700 flex-1 text-left truncate">
-            {isPending ? "Cambiando..." : displayName}
-          </span>
-          <ChevronDown className="w-4 h-4 text-slate-400 flex-shrink-0" />
+          <MapPin className="w-6 h-6 text-white bg-[#3a5249] p-1.5 rounded-md shrink-0" />
+          <div className="flex flex-col truncate">
+            <p className="font-semibold text-white flex-1 text-left text-md truncate">
+              {isPending ? "Cambiando..." : displayName}
+            </p>
+            <p className="text-gray-400 text-left text-sm truncate">
+              {activeFarm?.location || "Sin ubicación"}
+            </p>
+          </div>
+
+          <ChevronsUpDown className="w-4 h-4 text-gray-400 shrink-0" />
         </button>
       </DropdownMenuTrigger>
 
@@ -132,11 +145,11 @@ export function FarmSelector({
           <DropdownMenuItem
             key={farm.id}
             onClick={() => handleSelectFarm(farm.id)}
-            className="flex items-center justify-between cursor-pointer"
+            className="flex items-center justify-between cursor-pointer bg-transparent hover:bg-transparent"
           >
             <span className="truncate">{farm.name}</span>
             {activeFarmId === farm.id && (
-              <Check className="w-4 h-4 text-primary flex-shrink-0" />
+              <Check className="w-4 h-4 text-primary shrink-0" />
             )}
           </DropdownMenuItem>
         ))}

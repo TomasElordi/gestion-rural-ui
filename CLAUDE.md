@@ -32,19 +32,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Technology Stack
 
-| Category | Technology |
-|----------|-----------|
-| **Framework** | Next.js 16 (App Router) + React 19 |
-| **Language** | TypeScript (strict mode) |
-| **Authentication** | NextAuth.js v5 (JWT strategy) |
-| **Styling** | Tailwind CSS v4 + shadcn/ui |
-| **Maps** | MapLibre GL JS + MapLibre GL Draw |
-| **Validation** | Zod schemas |
-| **State** | Zustand (global) + Server Components |
-| **Forms** | Server Actions + React 19 hooks |
-| **Date/Time** | date-fns |
-| **Icons** | lucide-react |
-| **Backend** | NestJS API (separate repo) |
+| Category           | Technology                           |
+| ------------------ | ------------------------------------ |
+| **Framework**      | Next.js 16 (App Router) + React 19   |
+| **Language**       | TypeScript (strict mode)             |
+| **Authentication** | NextAuth.js v5 (JWT strategy)        |
+| **Styling**        | Tailwind CSS v4 + shadcn/ui          |
+| **Maps**           | MapLibre GL JS + MapLibre GL Draw    |
+| **Validation**     | Zod schemas                          |
+| **State**          | Zustand (global) + Server Components |
+| **Forms**          | Server Actions + React 19 hooks      |
+| **Date/Time**      | date-fns                             |
+| **Icons**          | lucide-react                         |
+| **Backend**        | NestJS API (separate repo)           |
 
 ### Project Principles
 
@@ -185,6 +185,7 @@ Shared → (standalone, no feature dependencies)
 ```
 
 **Forbidden:**
+
 - ❌ Domain importing from Infrastructure
 - ❌ Features importing from App Router
 - ❌ Shared importing from Features
@@ -197,21 +198,21 @@ Each feature has detailed documentation in its own CLAUDE.md file:
 
 ### Core Features
 
-| Feature | Description | Documentation |
-|---------|-------------|---------------|
+| Feature            | Description                                    | Documentation                                         |
+| ------------------ | ---------------------------------------------- | ----------------------------------------------------- |
 | **Authentication** | JWT auth, session management, protected routes | [📖 Read Docs](src/features/authentication/CLAUDE.md) |
-| **Dashboard** | Real-time stats, critical alerts, analytics | [📖 Read Docs](src/features/dashboard/CLAUDE.md) |
-| **Map** | Interactive mapping with MapLibre GL JS | [📖 Read Docs](src/features/map/CLAUDE.md) |
-| **Farms** | Multi-farm management, farm selector | _In code_ |
-| **Herd Groups** | Livestock herd tracking | _TBD_ |
-| **Grazing Events** | Grazing event management | _TBD_ |
+| **Dashboard**      | Real-time stats, critical alerts, analytics    | [📖 Read Docs](src/features/dashboard/CLAUDE.md)      |
+| **Map**            | Interactive mapping with MapLibre GL JS        | [📖 Read Docs](src/features/map/CLAUDE.md)            |
+| **Farms**          | Multi-farm management, farm selector           | _In code_                                             |
+| **Herd Groups**    | Livestock herd tracking                        | _TBD_                                                 |
+| **Grazing Events** | Grazing event management                       | _TBD_                                                 |
 
 ### Shared Modules
 
-| Module | Description | Documentation |
-|--------|-------------|---------------|
-| **Shared** | UI components, HTTP client, stores, utilities | [📖 Read Docs](src/shared/CLAUDE.md) |
-| **Theme System** | Centralized design tokens, CSS variables | [📖 Read Docs](THEMING.md) |
+| Module           | Description                                   | Documentation                        |
+| ---------------- | --------------------------------------------- | ------------------------------------ |
+| **Shared**       | UI components, HTTP client, stores, utilities | [📖 Read Docs](src/shared/CLAUDE.md) |
+| **Theme System** | Centralized design tokens, CSS variables      | [📖 Read Docs](THEMING.md)           |
 
 ---
 
@@ -301,54 +302,64 @@ export function MyFeature() {
 ### Clean Code Principles (MANDATORY)
 
 **1. Single Responsibility Principle**
+
 - Each function/component does ONE thing well
 - Split large components into smaller sub-components
 
 **2. DRY (Don't Repeat Yourself)**
+
 - Extract repeated code to constants or functions
 - Use `THEME_CLASSES` for repeated class combinations
 
 **3. Meaningful Names**
+
 - Use descriptive, searchable names
 - Functions: `handleUserLogin` not `h`
 - Variables: `MILLISECONDS_PER_DAY` not `d`
 
 **4. Small Functions**
+
 - Functions should be 5-20 lines
 - Components should be < 50 lines
 - If longer, split into sub-components
 
 **5. Constants for Magic Values**
+
 - No hardcoded values in logic
 - Define constants at top of file
 
 **6. Proper Documentation**
+
 - JSDoc comments for all exported functions/components
 - Explain WHY, not WHAT
 
 **7. Component Composition**
+
 - Break large components into smaller parts
 - Use sub-components for clarity
 
 **8. No Hardcoded Colors**
+
 - Always use theme system: `bg-primary` not `bg-[#10B981]`
 
 **9. Type Safety**
+
 - No `any` types
 - Use proper TypeScript interfaces/types
 
 **10. Early Returns**
+
 - Use guard clauses instead of nested ifs
 
 ### File Naming Conventions
 
-| Type | Convention | Example |
-|------|-----------|---------|
-| Components | PascalCase | `LoginForm.tsx` |
-| Utilities | kebab-case | `api-client.ts` |
-| Types | kebab-case | `types.ts` |
-| Pages | kebab-case | `login-page.tsx` |
-| Server Actions | kebab-case | `actions.ts` |
+| Type           | Convention | Example          |
+| -------------- | ---------- | ---------------- |
+| Components     | PascalCase | `LoginForm.tsx`  |
+| Utilities      | kebab-case | `api-client.ts`  |
+| Types          | kebab-case | `types.ts`       |
+| Pages          | kebab-case | `login-page.tsx` |
+| Server Actions | kebab-case | `actions.ts`     |
 
 ### File Structure Template
 
@@ -405,12 +416,14 @@ export function MainComponent({ title }: Props) { ... }
 ### Get Current User Session
 
 **Server Component:**
+
 ```typescript
 import { auth } from "@/features/authentication";
 const session = await auth();
 ```
 
 **Client Component:**
+
 ```typescript
 import { useSession } from "next-auth/react";
 const { data: session } = useSession();
@@ -419,12 +432,14 @@ const { data: session } = useSession();
 ### Make Authenticated API Request
 
 **Server Component:**
+
 ```typescript
 import { apiFetch } from "@/shared/infrastructure/http/api-client";
 const data = await apiFetch("/endpoint"); // Token auto-injected
 ```
 
 **Client Component:**
+
 ```typescript
 const { data: session } = useSession();
 const data = await apiFetch("/endpoint", { token: session?.accessToken });
@@ -433,6 +448,7 @@ const data = await apiFetch("/endpoint", { token: session?.accessToken });
 ### Get Organization Context
 
 **Using OrgContextGate:**
+
 ```typescript
 <OrgContextGate>
   {(orgId) => <MyComponent organizationId={orgId} />}
@@ -440,6 +456,7 @@ const data = await apiFetch("/endpoint", { token: session?.accessToken });
 ```
 
 **Using Zustand Store:**
+
 ```typescript
 const { organizationId } = useOrgStore();
 ```
@@ -467,41 +484,19 @@ import { cn } from "@/shared/utils/cn";
 
 ### Common Issues Quick Reference
 
-| Problem | Solution | Details |
-|---------|----------|---------|
-| NextAuth type errors | Check `next-auth.d.ts` exists | [Auth Docs](src/features/authentication/CLAUDE.md#common-issues) |
-| Map not rendering | Verify MapTiler API key | [Map Docs](src/features/map/CLAUDE.md#common-issues) |
-| Token expired errors | Check refresh endpoint | [Auth Docs](src/features/authentication/CLAUDE.md#common-issues) |
-| Stats not loading | Verify backend endpoint | [Dashboard Docs](src/features/dashboard/CLAUDE.md#common-issues) |
-| API_URL not defined | Check `.env.local` | See [Environment Variables](#environment-variables) |
-| Middleware redirect loops | Check matcher config | [Auth Docs](src/features/authentication/CLAUDE.md#middleware-integration) |
-
-### Debug Tools
-
-**Server-side:**
-```typescript
-console.log("Debug:", data); // Logs to terminal
-```
-
-**Client-side:**
-```typescript
-console.log("Debug:", data); // Logs to browser console
-```
-
-**Session:**
-```typescript
-// Server
-const session = await auth();
-console.log("Session:", session);
-
-// Client
-const { data: session } = useSession();
-console.log("Session:", session);
-```
+| Problem                   | Solution                      | Details                                                                   |
+| ------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| NextAuth type errors      | Check `next-auth.d.ts` exists | [Auth Docs](src/features/authentication/CLAUDE.md#common-issues)          |
+| Map not rendering         | Verify MapTiler API key       | [Map Docs](src/features/map/CLAUDE.md#common-issues)                      |
+| Token expired errors      | Check refresh endpoint        | [Auth Docs](src/features/authentication/CLAUDE.md#common-issues)          |
+| Stats not loading         | Verify backend endpoint       | [Dashboard Docs](src/features/dashboard/CLAUDE.md#common-issues)          |
+| API_URL not defined       | Check `.env.local`            | See [Environment Variables](#environment-variables)                       |
+| Middleware redirect loops | Check matcher config          | [Auth Docs](src/features/authentication/CLAUDE.md#middleware-integration) |
 
 ### Get Help
 
 For detailed troubleshooting, see:
+
 - [Authentication Issues](src/features/authentication/CLAUDE.md#common-issues)
 - [Dashboard Issues](src/features/dashboard/CLAUDE.md#common-issues)
 - [Map Issues](src/features/map/CLAUDE.md#common-issues)
@@ -547,6 +542,7 @@ import { User, MapPin, Home } from "lucide-react";
 ### Common Patterns
 
 **Server Component with Auth:**
+
 ```typescript
 import { auth } from "@/features/authentication";
 
@@ -558,6 +554,7 @@ export async function MyPage() {
 ```
 
 **Client Form with Server Action:**
+
 ```typescript
 "use client";
 import { useActionState, useFormStatus } from "react";
@@ -579,6 +576,7 @@ export function MyForm() {
 ```
 
 **Organization-Aware Component:**
+
 ```typescript
 <OrgContextGate>
   {(orgId) => <MyFeatureContent organizationId={orgId} />}
@@ -602,16 +600,16 @@ Before committing:
 
 ### Key Files Reference
 
-| File | Purpose |
-|------|---------|
-| `next-auth.d.ts` | NextAuth type augmentation |
-| `src/middleware.ts` | Route protection |
-| `src/app/layout.tsx` | Root layout, providers |
-| `src/shared/config/theme.ts` | Theme constants |
-| `src/app/globals.css` | CSS variables |
-| `components.json` | shadcn/ui config |
-| `tsconfig.json` | TypeScript config |
-| `.env.local` | Environment variables |
+| File                         | Purpose                    |
+| ---------------------------- | -------------------------- |
+| `next-auth.d.ts`             | NextAuth type augmentation |
+| `src/middleware.ts`          | Route protection           |
+| `src/app/layout.tsx`         | Root layout, providers     |
+| `src/shared/config/theme.ts` | Theme constants            |
+| `src/app/globals.css`        | CSS variables              |
+| `components.json`            | shadcn/ui config           |
+| `tsconfig.json`              | TypeScript config          |
+| `.env.local`                 | Environment variables      |
 
 ### Resources
 
@@ -633,6 +631,7 @@ The frontend expects specific response formats from the NestJS backend.
 ### Authentication Endpoints
 
 **POST /auth/login**
+
 ```json
 {
   "accessToken": "string",
@@ -642,13 +641,20 @@ The frontend expects specific response formats from the NestJS backend.
 ```
 
 **POST /auth/refresh**
+
 ```json
 { "accessToken": "string", "refreshToken": "string" }
 ```
 
 **GET /auth/me**
+
 ```json
-{ "id": "string", "email": "string", "organizationId": "string", "role": "string" }
+{
+  "id": "string",
+  "email": "string",
+  "organizationId": "string",
+  "role": "string"
+}
 ```
 
 ### Dashboard Endpoints

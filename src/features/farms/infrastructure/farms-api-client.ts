@@ -8,7 +8,7 @@ import {
   farmSchema,
   type Farm,
   type CreateFarmInput,
-  type UpdateFarmInput
+  type UpdateFarmInput,
 } from "../domain/types";
 
 // ============================================================================
@@ -32,8 +32,6 @@ export const farmsApiClient = {
     try {
       const data = await apiFetch<unknown>("/farms", { token });
 
-      console.log("[farmsApiClient] Raw response from /farms:", data);
-
       // Validate response with Zod
       const validatedData = farmsSchema.safeParse(data);
 
@@ -48,8 +46,6 @@ export const farmsApiClient = {
             .join(", ")}`
         );
       }
-
-      console.log("[farmsApiClient] Validated farms:", validatedData.data);
 
       return validatedData.data;
     } catch (error) {
@@ -91,8 +87,6 @@ export const farmsApiClient = {
         token,
       });
 
-      console.log("[farmsApiClient] Created farm:", data);
-
       // Validate response with Zod
       const validatedData = farmSchema.parse(data);
 
@@ -123,8 +117,6 @@ export const farmsApiClient = {
         body: JSON.stringify(input),
         token,
       });
-
-      console.log("[farmsApiClient] Updated farm:", data);
 
       // Validate response with Zod
       const validatedData = farmSchema.parse(data);

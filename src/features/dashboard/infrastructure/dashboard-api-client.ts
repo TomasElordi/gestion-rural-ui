@@ -228,27 +228,22 @@ export async function getDashboardStats(
   );
 
   let globalStockingRate = 0;
-  console.log("[globalStockingRate] activeEvents:");
   if (activeEvents.length > 0) {
     // Calculate: Total UGM / Total Area in use
     const totalUgm = activeEvents.reduce(
       (sum, event) => sum + event.eventUgm,
       0
     );
-    console.log("[globalStockingRate] totalUgm", totalUgm);
     // Get unique paddocks (in case multiple herds on same paddock)
     const paddockAreas = new Map<string, number>();
     activeEvents.forEach((event) => {
       paddockAreas.set(event.paddockId, event.paddockAreaHa);
     });
 
-    console.log("[globalStockingRate] paddockAreas:", paddockAreas);
-
     const totalArea = Array.from(paddockAreas.values()).reduce(
       (sum, area) => sum + area,
       0
     );
-    console.log("[globalStockingRate] totalArea", totalArea);
 
     globalStockingRate = totalArea > 0 ? totalUgm / totalArea : 0;
   }

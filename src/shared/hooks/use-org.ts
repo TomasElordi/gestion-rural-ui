@@ -54,18 +54,9 @@ export function useOrg() {
       setLoaded(false);
       setError(null);
 
-      console.log("[useOrg] Fetching organization data...");
-      console.log("[useOrg] API URL:", process.env.NEXT_PUBLIC_API_URL);
-      console.log("[useOrg] Has token:", !!session.accessToken);
-
-      const data = await apiFetch<OrganizationMeResponse>(
-        "/organizations/me",
-        {
-          token: session.accessToken,
-        }
-      );
-
-      console.log("[useOrg] Organization data loaded:", data);
+      const data = await apiFetch<OrganizationMeResponse>("/organizations/me", {
+        token: session.accessToken,
+      });
 
       setOrganization({
         organizationId: data.organization.id,

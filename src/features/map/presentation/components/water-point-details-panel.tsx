@@ -1,7 +1,15 @@
 "use client";
 
-import { Card } from "@/shared/presentation/components/ui/card";
-import { cn } from "@/shared/utils/cn";
+// ============================================================================
+// IMPORTS
+// ============================================================================
+
+import { Badge } from "@/shared/presentation/components/ui/badge";
+import {
+  FloatingPanel,
+  DetailGrid,
+  SectionHeader,
+} from "@/shared/presentation/components";
 import type { WaterPoint } from "../../domain/types";
 
 // ============================================================================
@@ -25,23 +33,30 @@ const WATER_POINT_TYPE_LABELS: Record<string, string> = {
   aguada_natural: "Aguada Natural",
 };
 
-const WATER_POINT_TYPE_COLORS: Record<string, string> = {
-  tanque: "bg-blue-100 text-blue-800",
-  molino: "bg-cyan-100 text-cyan-800",
-  bebedero: "bg-indigo-100 text-indigo-800",
-  aguada_natural: "bg-teal-100 text-teal-800",
+// Use semantic badge variants instead of hardcoded colors
+const WATER_POINT_TYPE_VARIANTS: Record<string, "default" | "secondary" | "outline"> = {
+  tanque: "default",
+  molino: "secondary",
+  bebedero: "outline",
+  aguada_natural: "secondary",
 };
 
 // ============================================================================
-// COMPONENT
+// MAIN COMPONENT
 // ============================================================================
 
 /**
- * Floating card displaying selected water point details
+ * Water Point Details Panel
  *
- * @param waterPoint - The selected water point to display
- * @param isOpen - Whether the panel is visible
- * @param onClose - Callback when panel is closed
+ * Floating panel displaying selected water point details:
+ * - Type and status
+ * - Location information
+ * - Metadata (created, updated)
+ *
+ * Features:
+ * - Uses FloatingPanel shared component
+ * - Clean typography and spacing
+ * - Semantic color variants
  */
 export function WaterPointDetailsPanel({
   waterPoint,
@@ -51,89 +66,63 @@ export function WaterPointDetailsPanel({
   if (!isOpen || !waterPoint) return null;
 
   const typeLabel = WATER_POINT_TYPE_LABELS[waterPoint.type] || waterPoint.type;
-  const typeColorClass = WATER_POINT_TYPE_COLORS[waterPoint.type] || "bg-gray-100 text-gray-800";
+  const typeVariant = WATER_POINT_TYPE_VARIANTS[waterPoint.type] || "default";
 
   return (
-    <div className="absolute top-4 right-4 z-10 w-96 max-h-[calc(100vh-2rem)] overflow-auto">
-      <Card className="bg-white shadow-xl border border-border">
-        {/* Header */}
-        <div className="p-6 pb-4 border-b border-border">
-          <div className="flex items-start justify-between mb-2">
-            <div className="flex-1">
-              <h2 className="text-2xl font-bold text-foreground mb-2">
-                {waterPoint.name}
-              </h2>
-              <span
-                className={cn(
-                  "inline-block px-3 py-1 rounded-full text-sm font-medium",
-                  typeColorClass
-                )}
-              >
-                {typeLabel}
-              </span>
-            </div>
-            <button
-              onClick={onClose}
-              className="ml-4 text-foreground-secondary hover:text-foreground transition-colors"
-              aria-label="Cerrar"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M15 5L5 15M5 5l10 10" />
-              </svg>
-            </button>
+    <FloatingPanel
+      isOpen={isOpen}
+      onClose={onClose}
+      title={waterPoint.name}
+    >
+      <div className="space-y-6">
+        {/* Type Badge */}
+        <div>
+          <Badge variant={typeVariant} className="text-sm">
+            {typeLabel}
+          </Badge>
+        </div>
+
+        {/* Status Section */}
+        <div>
+          <SectionHeader title="Estado" />
+          <div className="flex items-center gap-2">
+            <div
+              className={`w-3 h-3 rounded-full ${
+                waterPoint.isActive ? "bg-emerald-500" : "bg-red-500"
+              }`}
+            />
+            <span className="text-sm font-semibold text-slate-900">
+              {waterPoint.isActive ? "Activo" : "Inactivo"}
+            </span>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-6">
-          {/* Status */}
-          <div>
-            <h3 className="text-sm font-semibold text-foreground-secondary uppercase tracking-wide mb-3">
-              Estado
-            </h3>
-            <div className="flex items-center gap-2">
-              <div
-                className={cn(
-                  "w-3 h-3 rounded-full",
-                  waterPoint.isActive ? "bg-success" : "bg-error"
-                )}
-              />
-              <span className="text-sm font-medium text-foreground">
-                {waterPoint.isActive ? "Activo" : "Inactivo"}
-              </span>
-            </div>
-          </div>
-
-          {/* Metadata */}
-          <div>
-            <h3 className="text-sm font-semibold text-foreground-secondary uppercase tracking-wide mb-3">
-              Información
-            </h3>
-            <div className="space-y-2">
-              <div className="flex justify-between items-center py-2 border-b border-border">
-                <span className="text-sm text-foreground-secondary">Creado</span>
-                <span className="text-sm font-medium text-foreground">
-                  {new Date(waterPoint.createdAt).toLocaleDateString("es-AR")}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-border">
-                <span className="text-sm text-foreground-secondary">Actualizado</span>
-                <span className="text-sm font-medium text-foreground">
-                  {new Date(waterPoint.updatedAt).toLocaleDateString("es-AR")}
-                </span>
-              </div>
-            </div>
-          </div>
+        {/* Information Section */}
+        <div>
+          <SectionHeader title="Información" />
+          <DetailGrid
+            columns={2}
+            items={[
+              {
+                label: "Creado",
+                value: new Date(waterPoint.createdAt).toLocaleDateString("es-AR", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                }),
+              },
+              {
+                label: "Actualizado",
+                value: new Date(waterPoint.updatedAt).toLocaleDateString("es-AR", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                }),
+              },
+            ]}
+          />
         </div>
-      </Card>
-    </div>
+      </div>
+    </FloatingPanel>
   );
 }

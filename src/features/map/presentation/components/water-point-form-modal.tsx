@@ -154,15 +154,15 @@ export function WaterPointFormModal({
           <div className="space-y-4 py-4">
             {/* Name field */}
             <div className="space-y-2">
-              <Label htmlFor="name" className={THEME_CLASSES.label.default}>
-                Nombre
+              <Label htmlFor="name" className="text-sm font-semibold text-slate-700">
+                Nombre <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ej: Tanque Principal"
+                placeholder="ej: Tanque Principal"
                 className={cn(INPUT_CONFIG.height, INPUT_CONFIG.padding)}
                 required
                 disabled={isSubmitting}
@@ -172,8 +172,8 @@ export function WaterPointFormModal({
 
             {/* Type field */}
             <div className="space-y-2">
-              <Label htmlFor="type" className={THEME_CLASSES.label.default}>
-                Tipo
+              <Label htmlFor="type" className="text-sm font-semibold text-slate-700">
+                Tipo <span className="text-red-500">*</span>
               </Label>
               <select
                 id="type"
@@ -183,7 +183,8 @@ export function WaterPointFormModal({
                 className={cn(
                   INPUT_CONFIG.height,
                   INPUT_CONFIG.padding,
-                  "w-full rounded-md border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  "w-full rounded-md border border-slate-200 bg-white text-slate-900",
+                  "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 )}
                 required
               >
@@ -203,20 +204,20 @@ export function WaterPointFormModal({
             )}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
               disabled={isSubmitting}
-              className="mr-2"
+              className="font-semibold"
             >
               Cancelar
             </Button>
             <Button
               type="submit"
-              className={THEME_CLASSES.button.primary}
               disabled={isSubmitting}
+              className="bg-primary hover:bg-emerald-600 text-white font-semibold shadow-lg shadow-primary/20"
             >
               {isSubmitting ? "Guardando..." : mode === "edit" ? "Guardar Cambios" : "Crear"}
             </Button>

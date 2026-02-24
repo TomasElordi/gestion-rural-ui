@@ -17,9 +17,9 @@ import {
 // ============================================================================
 
 const MOCK_DISTRIBUTION = {
-  recovered: 45,
-  resting: 35,
-  occupied: 20,
+  recovered: 70,
+  resting: 20,
+  occupied: 10,
 };
 
 // ============================================================================
@@ -85,26 +85,26 @@ export async function DashboardPage({ searchParams }: DashboardPageProps) {
   const dateRange = await getDateRange(searchParams);
 
   return (
-    <div className="p-6 space-y-6">
+    <main className="p-8 max-w-7xl mx-auto w-full">
       {/* Stats Cards - Suspense boundary for independent loading */}
       <Suspense fallback={<StatsCardsSkeleton />}>
         <StatsCardsServer from={dateRange.from} to={dateRange.to} />
       </Suspense>
 
       {/* Alerts and State Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Alerts Table - Takes 2 columns - Suspense boundary */}
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">
+        {/* Alerts Table - Takes 7 columns - Suspense boundary */}
+        <div className="lg:col-span-7">
           <Suspense fallback={<CriticalAlertsSkeleton />}>
             <CriticalAlertsServer from={dateRange.from} to={dateRange.to} />
           </Suspense>
         </div>
 
-        {/* Paddock State Chart - Takes 1 column - Static for now */}
-        <div className="lg:col-span-1">
+        {/* Paddock State Chart - Takes 5 columns - Static for now */}
+        <div className="lg:col-span-5">
           <PaddockStateChart distribution={MOCK_DISTRIBUTION} />
         </div>
       </div>
-    </div>
+    </main>
   );
 }

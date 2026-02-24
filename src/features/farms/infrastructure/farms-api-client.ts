@@ -3,7 +3,13 @@
 // ============================================================================
 
 import { apiFetch } from "@/shared/infrastructure/http/api-client";
-import { farmsSchema, type Farm } from "../domain/types";
+import {
+  farmsSchema,
+  farmSchema,
+  type Farm,
+  type CreateFarmInput,
+  type UpdateFarmInput
+} from "../domain/types";
 
 // ============================================================================
 // API CLIENT
@@ -67,5 +73,66 @@ export const farmsApiClient = {
     const validatedData = farmsSchema.parse([data]);
 
     return validatedData[0];
+  },
+
+  /**
+   * Create a new farm
+   *
+   * @param input - Farm creation data (name and optional center)
+   * @param token - Optional access token for client-side requests
+   * @returns Created farm object
+   * @throws ApiError if request fails
+   */
+  async createFarm(input: CreateFarmInput, token?: string): Promise<Farm> {
+    try {
+      const data = await apiFetch<unknown>("/farms", {
+        method: "POST",
+        body: JSON.stringify(input),
+        token,
+      });
+
+      console.log("[farmsApiClient] Created farm:", data);
+
+      // Validate response with Zod
+      const validatedData = farmSchema.parse(data);
+
+      return validatedData;
+    } catch (error) {
+      console.error("[farmsApiClient] Error in createFarm:", error);
+      throw error;
+    }
+  },
+
+  /**
+   * Update an existing farm
+   *
+   * @param farmId - Farm UUID
+   * @param input - Farm update data (name and/or center)
+   * @param token - Optional access token for client-side requests
+   * @returns Updated farm object
+   * @throws ApiError if request fails
+   */
+  async updateFarm(
+    farmId: string,
+    input: UpdateFarmInput,
+    token?: string
+  ): Promise<Farm> {
+    try {
+      const data = await apiFetch<unknown>(`/farms/${farmId}`, {
+        method: "PATCH",
+        body: JSON.stringify(input),
+        token,
+      });
+
+      console.log("[farmsApiClient] Updated farm:", data);
+
+      // Validate response with Zod
+      const validatedData = farmSchema.parse(data);
+
+      return validatedData;
+    } catch (error) {
+      console.error("[farmsApiClient] Error in updateFarm:", error);
+      throw error;
+    }
   },
 };

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback } from "react";
-import { PageHeader, HerdGroupsTable, HerdGroupsModals } from ".";
+import { CrudPageHeader } from "@/shared/presentation/components/crud";
+import { HerdGroupsTable, HerdGroupsModals } from ".";
 import { useModalState, useHerdGroupActions } from "../hooks";
 import type { HerdGroup } from "../../domain/types";
 
@@ -11,6 +12,12 @@ import type { HerdGroup } from "../../domain/types";
 
 const PAGE_CONFIG = {
   spacing: "space-y-6",
+} as const;
+
+const HEADER_CONFIG = {
+  title: "Lotes",
+  description: "Gestiona los lotes de tu campo",
+  createButtonLabel: "Crear Lote",
 } as const;
 
 // ============================================================================
@@ -84,7 +91,12 @@ export function HerdGroupsClient({
 
   return (
     <div className={PAGE_CONFIG.spacing}>
-      <PageHeader onCreateClick={openCreateModal} />
+      <CrudPageHeader
+        title={HEADER_CONFIG.title}
+        description={HEADER_CONFIG.description}
+        createButtonLabel={HEADER_CONFIG.createButtonLabel}
+        onCreateClick={openCreateModal}
+      />
 
       <HerdGroupsTable
         herdGroups={initialHerdGroups}

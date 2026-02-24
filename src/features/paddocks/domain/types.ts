@@ -29,6 +29,32 @@ export const geoJsonGeometrySchema = z.object({
 export type GeoJSONGeometry = z.infer<typeof geoJsonGeometrySchema>;
 
 // ============================================================================
+// PRV (PASTOREO RACIONAL VOISIN) TYPES
+// ============================================================================
+
+/**
+ * PRV State - Paddock rotational grazing state
+ * - OCCUPIED: Currently being grazed
+ * - RESTING: Recovering after grazing (< 45 days)
+ * - READY: Ready for grazing (>= 45 days rest)
+ * - NO_HISTORY: Never grazed or no grazing history
+ */
+export type PrvState = "OCCUPIED" | "RESTING" | "READY" | "NO_HISTORY";
+
+/**
+ * Schema for PRV state information
+ */
+export const prvInfoSchema = z.object({
+  state: z.enum(["OCCUPIED", "RESTING", "READY", "NO_HISTORY"]),
+  lastGrazedAt: z.string().datetime().nullable(),
+  restDays: z.number().nullable(),
+  currentUgmPerHa: z.number().nullable(),
+  activeEventId: z.string().uuid().nullable(),
+});
+
+export type PrvInfo = z.infer<typeof prvInfoSchema>;
+
+// ============================================================================
 // PADDOCK SCHEMAS
 // ============================================================================
 
@@ -78,6 +104,7 @@ export const paddockSchema = z.object({
   isActive: z.boolean(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
+  prv: prvInfoSchema,
 });
 
 // ============================================================================
@@ -114,4 +141,39 @@ export interface PaddockListApiResponse {
   success: boolean;
   data?: Paddock[];
   error?: string;
+}
+
+// ============================================================================
+// PRV HELPER FUNCTIONS
+// ============================================================================
+
+/**
+ * Get display label for PRV state in Spanish
+ */
+export function getPrvStateLabel(state: PrvState): string {
+  const labels: Record<PrvState, string> = {
+    OCCUPIED: "Ocupado",
+    RESTING: "En Descanso",
+    READY: "Listo",
+    NO_HISTORY: "Sin Historial",
+  };
+  return labels[state];
+}
+
+/**
+ * Get badge variant color for PRV state
+ */
+export function getPrvStateColor(
+  state: PrvState
+): "destructive" | "warning" | "success" | "secondary" {
+  const colors: Record<
+    PrvState,
+    "destructive" | "warning" | "success" | "secondary"
+  > = {
+    OCCUPIED: "destructive", // Red
+    RESTING: "warning", // Amber/Yellow
+    READY: "success", // Green
+    NO_HISTORY: "secondary", // Gray
+  };
+  return colors[state];
 }

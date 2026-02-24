@@ -1,5 +1,5 @@
 import { apiClient, type ApiFetchOptions } from "@/shared/infrastructure/http/api-client";
-import type { Paddock, CreatePaddockInput, UpdatePaddockInput } from "../domain/types";
+import type { Paddock, CreatePaddockInput, UpdatePaddockInput, PrvInfo } from "../domain/types";
 
 // ============================================================================
 // TYPES
@@ -18,6 +18,7 @@ interface CreatePaddockResponse {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  prv: PrvInfo;
 }
 
 interface UpdatePaddockResponse extends CreatePaddockResponse {}

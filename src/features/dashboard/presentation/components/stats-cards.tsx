@@ -30,29 +30,20 @@ function GlobalLoadCard({ value, unit, percentageChange }: DashboardStats["globa
   const isPositive = percentageChange > 0;
 
   return (
-    <div className={cn("bg-background rounded-xl border border-border", CARD_CONFIG.padding)}>
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <p className="text-sm text-foreground-tertiary font-medium mb-1">
-            CARGA GLOBAL
-          </p>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-foreground">{value}</span>
-            <span className="text-lg text-foreground">{unit}</span>
-          </div>
+    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col">
+      <div className="flex items-center justify-between mb-4">
+        <div className="w-10 h-10 rounded-lg bg-emerald-50 text-primary flex items-center justify-center">
+          <TrendingUp className="w-5 h-5" />
         </div>
-        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-          <TrendingUp className={cn(CARD_CONFIG.iconSize, "text-primary")} />
-        </div>
-      </div>
-
-      <div className="flex items-center gap-1">
-        <TrendingUp className={cn("w-4 h-4", isPositive ? "text-success" : "text-error")} />
-        <span className={cn("text-sm font-medium", isPositive ? "text-success" : "text-error")}>
+        <span className={cn(
+          "text-xs font-bold px-2 py-1 rounded",
+          isPositive ? "text-emerald-600 bg-emerald-50" : "text-red-600 bg-red-50"
+        )}>
           {isPositive ? "+" : ""}{percentageChange}%
         </span>
-        <span className="text-sm text-foreground">vs mes anterior</span>
       </div>
+      <p className="text-slate-500 text-sm font-medium">Carga Global ({unit})</p>
+      <h3 className="text-2xl font-bold text-slate-900 mt-1">{value}</h3>
     </div>
   );
 }
@@ -64,28 +55,17 @@ function ReadyPaddocksCard({ total, parcels }: DashboardStats["readyPaddocks"]) 
   const percentage = parcels > 0 ? Math.round((total / parcels) * 100) : 0;
 
   return (
-    <div className={cn("bg-background rounded-xl border border-border", CARD_CONFIG.padding)}>
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <p className="text-sm text-foreground-tertiary font-medium mb-1">
-            POTREROS LISTOS
-          </p>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-foreground">{total}</span>
-            <span className="text-lg text-foreground">parcelas</span>
-          </div>
+    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col">
+      <div className="flex items-center justify-between mb-4">
+        <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center">
+          <Grid3x3 className="w-5 h-5" />
         </div>
-        <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
-          <Grid3x3 className={cn(CARD_CONFIG.iconSize, "text-success")} />
-        </div>
+        <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">
+          {total}/{parcels}
+        </span>
       </div>
-
-      <div className="w-full bg-background-secondary rounded-full h-2">
-        <div
-          className="bg-success h-2 rounded-full transition-all"
-          style={{ width: `${percentage}%` }}
-        />
-      </div>
+      <p className="text-slate-500 text-sm font-medium">Potreros Listos</p>
+      <h3 className="text-2xl font-bold text-slate-900 mt-1">{percentage}%</h3>
     </div>
   );
 }
@@ -95,25 +75,14 @@ function ReadyPaddocksCard({ total, parcels }: DashboardStats["readyPaddocks"]) 
  */
 function GrazingAnimalsCard({ count, mainLotsDistribution }: DashboardStats["grazingAnimals"]) {
   return (
-    <div className={cn("bg-background rounded-xl border border-border", CARD_CONFIG.padding)}>
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <p className="text-sm text-foreground-tertiary font-medium mb-1">
-            ANIMALES EN PASTOREO
-          </p>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-foreground">{count}</span>
-            <span className="text-lg text-foreground">UGM</span>
-          </div>
-        </div>
-        <div className="w-10 h-10 rounded-lg bg-info/10 flex items-center justify-center">
-          <PawPrint className={cn(CARD_CONFIG.iconSize, "text-info")} />
+    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col">
+      <div className="flex items-center justify-between mb-4">
+        <div className="w-10 h-10 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center">
+          <PawPrint className="w-5 h-5" />
         </div>
       </div>
-
-      <p className="text-sm text-foreground">
-        {mainLotsDistribution}
-      </p>
+      <p className="text-slate-500 text-sm font-medium">Animales en Pastoreo</p>
+      <h3 className="text-2xl font-bold text-slate-900 mt-1">{count}</h3>
     </div>
   );
 }
@@ -123,38 +92,17 @@ function GrazingAnimalsCard({ count, mainLotsDistribution }: DashboardStats["gra
  */
 function AverageOccupationCard({ days, targetDays }: DashboardStats["averageOccupation"]) {
   const isOnTarget = days <= targetDays;
-  const difference = Math.abs(days - targetDays);
 
   return (
-    <div className={cn("bg-background rounded-xl border border-border", CARD_CONFIG.padding)}>
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <p className="text-sm text-foreground-tertiary font-medium mb-1">
-            OCUPACIÓN PROMEDIO
-          </p>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-foreground">{days.toFixed(2)}</span>
-            <span className="text-lg text-foreground">días</span>
-          </div>
+    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col">
+      <div className="flex items-center justify-between mb-4">
+        <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-500 flex items-center justify-center">
+          <Clock className="w-5 h-5" />
         </div>
-        <div className={cn(
-          "w-10 h-10 rounded-lg flex items-center justify-center",
-          isOnTarget ? "bg-success/10" : "bg-warning/10"
-        )}>
-          <Clock className={cn(CARD_CONFIG.iconSize, isOnTarget ? "text-success" : "text-warning")} />
-        </div>
+        <span className="text-xs font-bold text-slate-400">Promedio</span>
       </div>
-
-      <div className="flex items-center gap-1">
-        <div className={cn(
-          "w-2 h-2 rounded-full",
-          isOnTarget ? "bg-success" : "bg-warning"
-        )} />
-        <span className="text-sm text-foreground">
-          {isOnTarget ? "Dentro de meta" : `Meta PRV: ${targetDays} días`}
-          {!isOnTarget && ` • ${difference.toFixed(2)} días ${days > targetDays ? "sobre" : "bajo"}`}
-        </span>
-      </div>
+      <p className="text-slate-500 text-sm font-medium">Días de Ocupación</p>
+      <h3 className="text-2xl font-bold text-slate-900 mt-1">{days.toFixed(1)}</h3>
     </div>
   );
 }

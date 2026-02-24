@@ -49,6 +49,8 @@ function paddocksToGeoJSON(paddocks: Paddock[]): PaddockFeatureCollection {
         description: paddock.description,
         areaHa: paddock.areaHa,
         isActive: paddock.isActive,
+        prvState: paddock.prv.state,
+        restDays: paddock.prv.restDays,
       },
     })),
   };

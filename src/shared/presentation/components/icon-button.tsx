@@ -78,8 +78,8 @@ const SIZE_CONFIG = {
 
 const VARIANT_CONFIG = {
   default: {
-    base: "hover:bg-primary/10",
-    icon: "text-foreground group-hover:text-primary",
+    base: "",
+    icon: "text-slate-400 hover:text-slate-600",
   },
   secondary: {
     base: "hover:bg-secondary/10",
@@ -97,8 +97,8 @@ const VARIANT_CONFIG = {
 
 const BADGE_CONFIG = {
   size: "w-2 h-2",
-  position: "absolute top-1 right-1",
-  color: "bg-error",
+  position: "absolute top-2 right-2",
+  color: "bg-red-500 border-2 border-white",
 } as const;
 
 // ============================================================================

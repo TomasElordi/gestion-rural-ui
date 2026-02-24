@@ -6,7 +6,7 @@
 
 "use client";
 
-import { PageHeader } from "./page-header";
+import { CrudPageHeader } from "@/shared/presentation/components/crud";
 import { PaddocksTable } from "./paddocks-table";
 import { PaddockFormModal } from "./paddock-form-modal";
 import { PaddockDetailsPanel } from "./paddock-details-panel";
@@ -14,6 +14,14 @@ import { DeleteConfirmationModal } from "./delete-confirmation-modal";
 import { useModalState } from "../hooks/use-modal-state";
 import { usePaddockActions } from "../hooks/use-paddock-actions";
 import type { Paddock } from "../../domain/types";
+
+// ============================================================================
+// CONSTANTS
+// ============================================================================
+
+const PAGE_CONFIG = {
+  spacing: "space-y-6",
+} as const;
 
 // ============================================================================
 // TYPES
@@ -53,9 +61,14 @@ export function PaddocksClient({ initialPaddocks }: PaddocksClientProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className={PAGE_CONFIG.spacing}>
       {/* Page Header */}
-      <PageHeader />
+      <CrudPageHeader
+        title="Potreros"
+        description="Gestiona los potreros de tu campo"
+        createButtonLabel="Crear Potrero"
+        onCreateClick={openCreateModal}
+      />
 
       {/* Paddocks Table */}
       <PaddocksTable

@@ -27,7 +27,7 @@ import {
 interface UseMapInstanceReturn {
   map: React.MutableRefObject<MaplibreMap | null>;
   draw: React.MutableRefObject<MapboxDraw | null>;
-  initializeMap: (container: HTMLDivElement | null) => void;
+  initializeMap: (container: HTMLDivElement | null, center?: [number, number]) => void;
 }
 
 interface MapInstanceCallbacks {
@@ -55,10 +55,11 @@ export function useMapInstance(callbacks: MapInstanceCallbacks): UseMapInstanceR
   }, [callbacks]);
 
   const initializeMap = useCallback(
-    (container: HTMLDivElement | null) => {
+    (container: HTMLDivElement | null, center?: [number, number]) => {
       console.log("🗺️ [useMapInstance] initializeMap called", {
         hasContainer: !!container,
         hasExistingMap: !!map.current,
+        center,
       });
 
       if (!container) {
@@ -74,7 +75,7 @@ export function useMapInstance(callbacks: MapInstanceCallbacks): UseMapInstanceR
 
       try {
         console.log("🆕 [useMapInstance] Creating new map instance");
-        map.current = createMapInstance(container);
+        map.current = createMapInstance(container, center);
         draw.current = createDrawInstance(map.current, callbacksRef);
 
         setupMapLoadHandler(map.current);
@@ -100,12 +101,22 @@ export function useMapInstance(callbacks: MapInstanceCallbacks): UseMapInstanceR
 /**
  * Creates MapLibre GL map instance with MapTiler Hybrid style
  * The Hybrid style includes satellite imagery with city labels and road names
+ *
+ * @param container - HTML div element to render the map
+ * @param center - Optional center coordinates [lng, lat]. If not provided, uses DEFAULT_CENTER
  */
-function createMapInstance(container: HTMLDivElement): MaplibreMap {
+function createMapInstance(container: HTMLDivElement, center?: [number, number]): MaplibreMap {
+  const mapCenter = center || DEFAULT_CENTER;
+
+  console.log("🎯 [createMapInstance] Map center", {
+    provided: center,
+    using: mapCenter,
+  });
+
   const mapInstance = new maplibregl.Map({
     container: container,
     style: getMapTilerStyleUrl(), // MapTiler Hybrid style (satellite + labels)
-    center: DEFAULT_CENTER,
+    center: mapCenter,
     zoom: DEFAULT_ZOOM,
     minZoom: MIN_ZOOM,
     maxZoom: MAX_ZOOM,

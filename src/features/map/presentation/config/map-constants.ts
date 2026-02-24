@@ -52,22 +52,77 @@ export const SOURCE_IDS = {
 } as const;
 
 // ============================================================================
+// PRV STATE COLORS
+// ============================================================================
+
+/**
+ * PRV (Pastoreo Racional Voisin) state colors
+ * - OCCUPIED: Red (currently being grazed)
+ * - RESTING: Amber (recovering, < 45 days)
+ * - READY: Green (ready for grazing, >= 45 days)
+ * - NO_HISTORY: Gray (never grazed)
+ */
+export const PRV_STATE_COLORS = {
+  OCCUPIED: "#EF4444", // Red-500
+  RESTING: "#F59E0B", // Amber-500
+  READY: "#10B981", // Emerald-500
+  NO_HISTORY: "#6B7280", // Gray-500
+} as const;
+
+export const PRV_STATE_COLORS_HOVER = {
+  OCCUPIED: "#DC2626", // Red-600
+  RESTING: "#D97706", // Amber-600
+  READY: "#059669", // Emerald-600
+  NO_HISTORY: "#4B5563", // Gray-600
+} as const;
+
+// ============================================================================
 // PADDOCK STYLES
 // ============================================================================
 
+/**
+ * Paddock fill paint with data-driven PRV state colors
+ */
 export const PADDOCK_PAINT = {
-  "fill-color": "#10B981",
+  "fill-color": [
+    "match",
+    ["get", "prvState"],
+    "OCCUPIED",
+    PRV_STATE_COLORS.OCCUPIED,
+    "RESTING",
+    PRV_STATE_COLORS.RESTING,
+    "READY",
+    PRV_STATE_COLORS.READY,
+    "NO_HISTORY",
+    PRV_STATE_COLORS.NO_HISTORY,
+    PRV_STATE_COLORS.READY, // fallback
+  ] as any,
   "fill-opacity": 0.3,
-} as const;
+};
 
 export const PADDOCK_PAINT_HOVER = {
   "fill-opacity": 0.6,
 } as const;
 
+/**
+ * Paddock outline paint with data-driven PRV state colors
+ */
 export const PADDOCK_OUTLINE_PAINT = {
-  "line-color": "#10B981",
+  "line-color": [
+    "match",
+    ["get", "prvState"],
+    "OCCUPIED",
+    PRV_STATE_COLORS.OCCUPIED,
+    "RESTING",
+    PRV_STATE_COLORS.RESTING,
+    "READY",
+    PRV_STATE_COLORS.READY,
+    "NO_HISTORY",
+    PRV_STATE_COLORS.NO_HISTORY,
+    PRV_STATE_COLORS.READY, // fallback
+  ] as any,
   "line-width": 2,
-} as const;
+};
 
 // ============================================================================
 // WATER POINT STYLES

@@ -9,7 +9,7 @@ import { cn } from "@/shared/utils/cn";
 // ============================================================================
 
 const TABLE_CONFIG = {
-  headerPadding: "px-6 py-3",
+  headerPadding: "px-6 py-4",
   cellPadding: "px-6 py-4",
   fontSize: "text-sm",
 } as const;
@@ -23,21 +23,18 @@ const TABLE_CONFIG = {
  */
 function SkeletonRow() {
   return (
-    <tr className="border-t border-border">
+    <tr className="hover:bg-slate-50">
       <td className={cn(TABLE_CONFIG.cellPadding)}>
-        <div className="h-4 bg-background-tertiary rounded w-32 animate-pulse" />
+        <div className="h-4 bg-slate-100 rounded w-32 animate-pulse" />
       </td>
       <td className={cn(TABLE_CONFIG.cellPadding)}>
-        <div className="h-4 bg-background-tertiary rounded w-28 animate-pulse" />
+        <div className="h-4 bg-slate-100 rounded w-40 animate-pulse" />
       </td>
       <td className={cn(TABLE_CONFIG.cellPadding)}>
-        <div className="h-4 bg-background-tertiary rounded w-16 animate-pulse" />
+        <div className="h-6 bg-slate-100 rounded-full w-20 animate-pulse" />
       </td>
       <td className={cn(TABLE_CONFIG.cellPadding)}>
-        <div className="h-6 bg-background-tertiary rounded-full w-24 animate-pulse" />
-      </td>
-      <td className={cn(TABLE_CONFIG.cellPadding)}>
-        <div className="h-8 w-8 bg-background-tertiary rounded animate-pulse" />
+        <div className="h-4 bg-slate-100 rounded w-16 animate-pulse" />
       </td>
     </tr>
   );
@@ -48,52 +45,19 @@ function SkeletonRow() {
  */
 function TableHeader() {
   return (
-    <thead className="bg-background-primary">
+    <thead className="bg-slate-50 border-b border-slate-100">
       <tr>
-        <th
-          className={cn(
-            TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
-          )}
-        >
+        <th className={cn(TABLE_CONFIG.headerPadding, "text-xs font-bold text-slate-500 uppercase tracking-wider text-left")}>
           Potrero
         </th>
-        <th
-          className={cn(
-            TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
-          )}
-        >
-          Lote Actual
+        <th className={cn(TABLE_CONFIG.headerPadding, "text-xs font-bold text-slate-500 uppercase tracking-wider text-left")}>
+          Tipo de Alerta
         </th>
-        <th
-          className={cn(
-            TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
-          )}
-        >
-          Días Ocupación
-        </th>
-        <th
-          className={cn(
-            TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
-          )}
-        >
+        <th className={cn(TABLE_CONFIG.headerPadding, "text-xs font-bold text-slate-500 uppercase tracking-wider text-left")}>
           Estado
         </th>
-        <th
-          className={cn(
-            TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
-          )}
-        >
-          Acción
+        <th className={cn(TABLE_CONFIG.headerPadding, "text-xs font-bold text-slate-500 uppercase tracking-wider text-left")}>
+          Días Restantes
         </th>
       </tr>
     </thead>
@@ -112,22 +76,20 @@ function TableHeader() {
  *
  * @param rowCount - Number of skeleton rows to display (default: 3)
  */
-export function CriticalAlertsSkeleton({ rowCount = 3 }: { rowCount?: number }) {
+export function CriticalAlertsSkeleton({ rowCount = 4 }: { rowCount?: number }) {
   return (
-    <div className="bg-background rounded-xl border border-border overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-        <div>
-          <div className="h-6 bg-background-tertiary rounded w-40 mb-2 animate-pulse" />
-          <div className="h-4 bg-background-tertiary rounded w-64 animate-pulse" />
-        </div>
+      <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+        <div className="h-6 bg-slate-100 rounded w-48 animate-pulse" />
+        <div className="h-4 bg-slate-100 rounded w-20 animate-pulse" />
       </div>
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <table className="w-full text-left">
           <TableHeader />
-          <tbody>
+          <tbody className="divide-y divide-slate-50">
             {Array.from({ length: rowCount }).map((_, index) => (
               <SkeletonRow key={index} />
             ))}

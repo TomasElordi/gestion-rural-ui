@@ -19,29 +19,29 @@ const STATE_STYLES: Record<
   { bg: string; text: string; label: string }
 > = {
   SOBREPASTOREO: {
-    bg: "bg-error/10",
-    text: "text-error",
-    label: "SOBREPASTOREO",
+    bg: "bg-red-100",
+    text: "text-red-700",
+    label: "Crítico",
   },
   "ROTAR HOY": {
-    bg: "bg-warning/10",
-    text: "text-warning",
-    label: "ROTAR HOY",
+    bg: "bg-amber-100",
+    text: "text-amber-700",
+    label: "Atención",
   },
   ÓPTIMO: {
-    bg: "bg-success/10",
-    text: "text-success",
-    label: "ÓPTIMO",
+    bg: "bg-emerald-100",
+    text: "text-emerald-700",
+    label: "Óptimo",
   },
   "DESCANSO INSUFICIENTE": {
-    bg: "bg-info/10",
-    text: "text-info",
-    label: "DESCANSO INSUFICIENTE",
+    bg: "bg-amber-100",
+    text: "text-amber-700",
+    label: "Atención",
   },
 };
 
 const TABLE_CONFIG = {
-  headerPadding: "px-6 py-3",
+  headerPadding: "px-6 py-4",
   cellPadding: "px-6 py-4",
   fontSize: "text-sm",
 } as const;
@@ -55,13 +55,12 @@ const TABLE_CONFIG = {
  */
 function TableHeader() {
   return (
-    <thead className="bg-background-primary">
+    <thead className="bg-slate-50 border-b border-slate-100">
       <tr>
         <th
           className={cn(
             TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
+            "text-xs font-bold text-slate-500 uppercase tracking-wider text-left"
           )}
         >
           Potrero
@@ -69,26 +68,15 @@ function TableHeader() {
         <th
           className={cn(
             TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
+            "text-xs font-bold text-slate-500 uppercase tracking-wider text-left"
           )}
         >
-          Lote Actual
+          Tipo de Alerta
         </th>
         <th
           className={cn(
             TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
-          )}
-        >
-          Días Ocupación
-        </th>
-        <th
-          className={cn(
-            TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
+            "text-xs font-bold text-slate-500 uppercase tracking-wider text-left"
           )}
         >
           Estado
@@ -96,11 +84,10 @@ function TableHeader() {
         <th
           className={cn(
             TABLE_CONFIG.headerPadding,
-            TABLE_CONFIG.fontSize,
-            "text-left font-semibold text-foreground-tertiary uppercase tracking-wider"
+            "text-xs font-bold text-slate-500 uppercase tracking-wider text-left"
           )}
         >
-          Acción
+          Días Restantes
         </th>
       </tr>
     </thead>
@@ -116,7 +103,7 @@ function StateBadge({ state }: { state: CriticalAlert["state"] }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold",
+        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
         style.bg,
         style.text
       )}
@@ -130,45 +117,24 @@ function StateBadge({ state }: { state: CriticalAlert["state"] }) {
  * Table row component
  */
 function AlertRow({ alert }: { alert: CriticalAlert }) {
+  const daysRemaining = alert.state === "SOBREPASTOREO" ? 0 : Math.max(0, 3 - alert.occupancyDays);
+  const daysRemainingColor = daysRemaining === 0 ? "text-red-600" : daysRemaining <= 1 ? "text-amber-600" : "text-slate-600";
+
   return (
-    <tr className="border-t border-border hover:bg-primary/5 transition-colors">
-      <td
-        className={cn(
-          TABLE_CONFIG.cellPadding,
-          TABLE_CONFIG.fontSize,
-          "font-medium text-foreground"
-        )}
-      >
+    <tr className="hover:bg-slate-50 transition-colors">
+      <td className={cn(TABLE_CONFIG.cellPadding, "font-semibold text-slate-700")}>
         {alert.paddockName}
       </td>
-      <td
-        className={cn(
-          TABLE_CONFIG.cellPadding,
-          TABLE_CONFIG.fontSize,
-          "text-foreground"
-        )}
-      >
-        {alert.herdGroupName}
-      </td>
-      <td
-        className={cn(
-          TABLE_CONFIG.cellPadding,
-          TABLE_CONFIG.fontSize,
-          "text-foreground"
-        )}
-      >
-        {alert.occupancyDays.toFixed(1)} días
+      <td className={cn(TABLE_CONFIG.cellPadding, TABLE_CONFIG.fontSize, "text-slate-600")}>
+        {alert.state === "SOBREPASTOREO" ? "Riesgo de Sobrepastoreo" :
+         alert.state === "ROTAR HOY" ? "Baja Disponibilidad" :
+         alert.state === "DESCANSO INSUFICIENTE" ? "Recuperación Lenta" : "Normal"}
       </td>
       <td className={cn(TABLE_CONFIG.cellPadding)}>
         <StateBadge state={alert.state} />
       </td>
-      <td className={cn(TABLE_CONFIG.cellPadding)}>
-        <IconButton
-          icon={MoreVertical}
-          ariaLabel="Ver opciones"
-          size="sm"
-          variant="ghost"
-        />
+      <td className={cn(TABLE_CONFIG.cellPadding, TABLE_CONFIG.fontSize, "font-bold", daysRemainingColor)}>
+        {daysRemaining.toFixed(0)} {daysRemaining === 1 ? "día" : "días"}
       </td>
     </tr>
   );
@@ -219,33 +185,23 @@ export function CriticalAlertsTable({ alerts }: { alerts: CriticalAlert[] }) {
   const hasAlerts = alerts.length > 0;
 
   return (
-    <div className="bg-background rounded-xl border border-border overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">
-            Alertas Críticas
-          </h2>
-          <p className="text-sm text-foreground-tertiary mt-1">
-            Potreros con riesgo de sobrepastoreo o descanso insuficiente
-          </p>
-        </div>
+      <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+        <h2 className="text-lg font-bold text-slate-800">Alertas Críticas (PRV)</h2>
         {hasAlerts && (
-          <Link
-            href="/alerts"
-            className="text-sm font-medium text-primary hover:text-primary-hover transition-colors"
-          >
-            Ver todo
-          </Link>
+          <button className="text-sm font-semibold text-primary hover:underline">
+            Ver todas
+          </button>
         )}
       </div>
 
       {/* Table or Empty State */}
       {hasAlerts ? (
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full text-left">
             <TableHeader />
-            <tbody>
+            <tbody className="divide-y divide-slate-50">
               {alerts.map((alert) => (
                 <AlertRow key={alert.id} alert={alert} />
               ))}

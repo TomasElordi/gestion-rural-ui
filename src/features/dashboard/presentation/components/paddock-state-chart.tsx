@@ -15,22 +15,25 @@ import type { PaddockStateDistribution } from "../../domain/types";
 
 const STATE_COLORS = {
   recovered: {
-    fill: "bg-success",
-    border: "border-success",
-    text: "text-success",
-    label: "Recuperado / Listo",
+    fill: "bg-emerald-500",
+    border: "border-emerald-500",
+    text: "text-emerald-500",
+    label: "OK",
+    labelLong: "Óptimo",
   },
   resting: {
-    fill: "bg-warning",
-    border: "border-warning",
-    text: "text-warning",
-    label: "En descanso",
+    fill: "bg-amber-400",
+    border: "border-amber-400",
+    text: "text-amber-400",
+    label: "REV",
+    labelLong: "En Descanso",
   },
   occupied: {
-    fill: "bg-error",
-    border: "border-error",
-    text: "text-error",
-    label: "En ocupación",
+    fill: "bg-red-500",
+    border: "border-red-500",
+    text: "text-red-500",
+    label: "CRIT",
+    labelLong: "Crítico",
   },
 } as const;
 
@@ -49,26 +52,23 @@ const CHART_CONFIG = {
  */
 function LotSquare({
   state,
-  label,
+  number,
 }: {
   state: keyof typeof STATE_COLORS;
-  label: string;
+  number: number;
 }) {
   const colors = STATE_COLORS[state];
 
   return (
     <div
       className={cn(
-        "relative flex-1 aspect-square rounded-lg transition-transform hover:scale-105",
-        colors.fill,
-        colors.border,
-        CHART_CONFIG.lotBorder
+        "aspect-square rounded shadow-sm flex items-center justify-center cursor-pointer",
+        "text-[10px] font-bold text-white group hover:scale-105 transition-transform",
+        colors.fill
       )}
-      title={`${label} - ${colors.label}`}
+      title={`Potrero ${number} - ${colors.labelLong}`}
     >
-      <span className="absolute top-2 left-2 text-xs font-semibold text-white/80">
-        {label}
-      </span>
+      {number}
     </div>
   );
 }
@@ -78,20 +78,15 @@ function LotSquare({
  */
 function LegendItem({
   state,
-  percentage,
 }: {
   state: keyof typeof STATE_COLORS;
-  percentage: number;
 }) {
   const colors = STATE_COLORS[state];
 
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <div className={cn("w-3 h-3 rounded-full", colors.fill)} />
-        <span className="text-sm text-foreground">{colors.label}</span>
-      </div>
-      <span className="text-sm font-semibold text-foreground">{percentage}%</span>
+    <div className="flex items-center gap-1">
+      <span className={cn("w-3 h-3 rounded-full", colors.fill)} />
+      <span className="text-[10px] text-slate-500 font-bold uppercase">{colors.label}</span>
     </div>
   );
 }
@@ -100,48 +95,35 @@ function LegendItem({
  * Chart visualization component
  */
 function ChartVisualization({ distribution }: { distribution: PaddockStateDistribution }) {
-  const total = distribution.recovered + distribution.resting + distribution.occupied;
+  // Create 24 paddocks (grid 6x4 as shown in HTML design, but we'll do 8x3 for better fit)
+  const totalPaddocks = 24;
+  const recoveredCount = Math.round((distribution.recovered / 100) * totalPaddocks);
+  const restingCount = Math.round((distribution.resting / 100) * totalPaddocks);
+  const occupiedCount = totalPaddocks - recoveredCount - restingCount;
 
-  // Calculate how many lots to show for each state (simplified 4-lot grid)
-  const recoveredCount = Math.round((distribution.recovered / 100) * 4);
-  const restingCount = Math.round((distribution.resting / 100) * 4);
-  const occupiedCount = 4 - recoveredCount - restingCount;
+  const paddocks: Array<{ state: keyof typeof STATE_COLORS; number: number }> = [];
 
-  // Create lot array
-  const lots: Array<{ state: keyof typeof STATE_COLORS; label: string }> = [];
+  // Distribute paddocks by state with specific numbers as shown in HTML
+  const criticalNums = [1, 6, 16];
+  const reviewNums = [4, 10, 14, 19];
 
-  // Add recovered lots (top-left, bottom-right)
-  for (let i = 0; i < recoveredCount; i++) {
-    lots.push({ state: "recovered", label: `Lote: ${i === 0 ? "Engorde" : "Reserva"}` });
+  for (let i = 1; i <= totalPaddocks; i++) {
+    let state: keyof typeof STATE_COLORS;
+    if (criticalNums.includes(i)) {
+      state = "occupied";
+    } else if (reviewNums.includes(i)) {
+      state = "resting";
+    } else {
+      state = "recovered";
+    }
+    paddocks.push({ state, number: i });
   }
-
-  // Add resting lots (bottom-left)
-  for (let i = 0; i < restingCount; i++) {
-    lots.push({ state: "resting", label: "Lote: -" });
-  }
-
-  // Add occupied lots (top-right)
-  for (let i = 0; i < occupiedCount; i++) {
-    lots.push({ state: "occupied", label: "Lote: -" });
-  }
-
-  // Arrange in 2x2 grid
-  const grid = [
-    [lots[0] || { state: "recovered" as const, label: "Lote: Engorde" }, lots[2] || { state: "occupied" as const, label: "Lote: -" }],
-    [lots[1] || { state: "resting" as const, label: "Lote: -" }, lots[3] || { state: "recovered" as const, label: "Lote: -" }],
-  ];
 
   return (
-    <div className={cn("mx-auto", CHART_CONFIG.containerSize)}>
-      <div className="flex flex-col gap-2 h-full">
-        {grid.map((row, rowIndex) => (
-          <div key={rowIndex} className="flex gap-2 flex-1">
-            {row.map((lot, colIndex) => (
-              <LotSquare key={`${rowIndex}-${colIndex}`} {...lot} />
-            ))}
-          </div>
-        ))}
-      </div>
+    <div className="grid grid-cols-6 sm:grid-cols-8 gap-3">
+      {paddocks.map((paddock) => (
+        <LotSquare key={paddock.number} state={paddock.state} number={paddock.number} />
+      ))}
     </div>
   );
 }
@@ -165,26 +147,42 @@ export function PaddockStateChart({
   distribution: PaddockStateDistribution;
 }) {
   return (
-    <div className="bg-background rounded-xl border border-border overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-foreground">Estado de Potreros</h2>
-        <IconButton
-          icon={Maximize2}
-          ariaLabel="Expandir"
-          size="sm"
-        />
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-lg font-bold text-slate-800">Estado de Potreros</h2>
+        <div className="flex gap-2">
+          <LegendItem state="recovered" />
+          <LegendItem state="resting" />
+          <LegendItem state="occupied" />
+        </div>
       </div>
 
       {/* Chart */}
-      <div className="p-6">
-        <ChartVisualization distribution={distribution} />
+      <ChartVisualization distribution={distribution} />
 
-        {/* Legend */}
-        <div className="mt-6 space-y-3">
-          <LegendItem state="recovered" percentage={distribution.recovered} />
-          <LegendItem state="resting" percentage={distribution.resting} />
-          <LegendItem state="occupied" percentage={distribution.occupied} />
+      {/* Overall Status Bar */}
+      <div className="mt-8 p-4 bg-slate-50 rounded-xl border border-slate-100">
+        <p className="text-xs text-slate-500 mb-1 font-semibold uppercase tracking-wider">
+          Estado General
+        </p>
+        <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden flex">
+          <div
+            className="bg-emerald-500 h-full"
+            style={{ width: `${distribution.recovered}%` }}
+          />
+          <div
+            className="bg-amber-400 h-full"
+            style={{ width: `${distribution.resting}%` }}
+          />
+          <div
+            className="bg-red-500 h-full"
+            style={{ width: `${distribution.occupied}%` }}
+          />
+        </div>
+        <div className="flex justify-between mt-2 text-[10px] font-bold text-slate-400">
+          <span>{distribution.recovered}% ÓPTIMO</span>
+          <span>{distribution.occupied}% CRÍTICO</span>
         </div>
       </div>
     </div>

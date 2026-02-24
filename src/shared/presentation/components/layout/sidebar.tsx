@@ -118,16 +118,16 @@ function getActiveSidebarItem(pathname: string): string {
  */
 function Logo() {
   return (
-    <div className="flex items-center gap-3 px-4 py-6">
+    <div className="flex items-center gap-3 px-8 py-6 mb-4">
       <div
         className={cn(
-          "bg-secondary rounded-lg flex items-center justify-center",
+          "bg-primary rounded-lg flex items-center justify-center",
           LOGO_CONFIG.size
         )}
       >
-        <PawPrint className={cn("text-secondary-foreground", LOGO_CONFIG.iconSize)} />
+        <PawPrint className={cn("text-white", LOGO_CONFIG.iconSize)} />
       </div>
-      <span className={cn("font-bold text-foreground", LOGO_CONFIG.textSize)}>
+      <span className={cn("font-bold text-white tracking-tight", LOGO_CONFIG.textSize)}>
         Gestión Rural
       </span>
     </div>
@@ -150,16 +150,16 @@ function NavItem({
     <a
       href={item.href}
       className={cn(
-        "flex items-center rounded-lg transition-colors",
+        "flex items-center rounded-xl transition-colors",
         NAV_ITEM_CONFIG.padding,
         NAV_ITEM_CONFIG.gap,
         isActive
-          ? "bg-primary/10 text-primary font-medium"
-          : "text-foreground hover:bg-primary/5 hover:text-primary"
+          ? "bg-white/15 text-white font-medium"
+          : "text-white/70 hover:bg-white/10 hover:text-white"
       )}
     >
       <Icon className={NAV_ITEM_CONFIG.iconSize} />
-      <span className="text-sm">{item.label}</span>
+      <span className="font-medium">{item.label}</span>
     </a>
   );
 }
@@ -177,57 +177,46 @@ function UserProfile({ name, role }: { name: string; role: string }) {
   };
 
   return (
-    <div className="border-t border-border p-4">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-          <span className="text-sm font-semibold text-primary-foreground">
-            {name
-              .split(" ")
-              .map((n) => n[0])
-              .join("")
-              .toUpperCase()}
-          </span>
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-foreground truncate">{name}</p>
-          <p className="text-xs text-foreground-tertiary truncate">{role}</p>
-        </div>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                "w-8 h-8 rounded-md flex items-center justify-center",
-                "hover:bg-primary/10 transition-colors",
-                "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              )}
-              aria-label="Configuración de usuario"
-            >
-              <Settings className="w-4 h-4 text-foreground-secondary" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer">
-              <User className="mr-2 h-4 w-4" />
-              <span>Perfil</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer">
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Configuración</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="cursor-pointer text-error-text focus:text-error-text focus:bg-error-bg"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>Cerrar Sesión</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+    <div className="border-t border-white/10 p-6">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className="flex items-center gap-3 w-full hover:opacity-80 transition-opacity">
+            <div className="w-10 h-10 rounded-full bg-primary border-2 border-primary flex items-center justify-center overflow-hidden">
+              <span className="text-sm font-semibold text-white">
+                {name
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .toUpperCase()}
+              </span>
+            </div>
+            <div className="flex-1 min-w-0 text-left">
+              <p className="text-sm font-semibold text-white truncate">{name}</p>
+              <p className="text-xs text-white/50 truncate">{role}</p>
+            </div>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem className="cursor-pointer">
+            <User className="mr-2 h-4 w-4" />
+            <span>Perfil</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="cursor-pointer">
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Configuración</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="cursor-pointer text-error-text focus:text-error-text focus:bg-error-bg"
+            onClick={handleLogout}
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Cerrar Sesión</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
@@ -259,10 +248,10 @@ export function Sidebar({
   const activeItem = getActiveSidebarItem(pathname);
 
   return (
-    <aside className="w-64 bg-background border-r border-border flex flex-col h-screen sticky top-0">
+    <aside className="w-64 bg-[#2d3a35] text-white flex flex-col h-screen sticky top-0">
       <Logo />
 
-      <nav className="flex-1 px-3 space-y-1 overflow-y-auto">
+      <nav className="flex-1 px-4 space-y-2 overflow-y-auto">
         {NAVIGATION_ITEMS.map((item) => (
           <NavItem
             key={item.id}

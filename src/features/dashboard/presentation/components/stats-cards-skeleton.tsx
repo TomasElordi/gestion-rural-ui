@@ -23,28 +23,19 @@ const CARD_CONFIG = {
  */
 function CardSkeleton() {
   return (
-    <div className={cn("bg-background rounded-xl border border-border", CARD_CONFIG.padding)}>
-      <div className="flex items-start justify-between mb-4">
-        <div className="space-y-2 flex-1">
-          {/* Title placeholder */}
-          <div className="h-4 w-32 bg-background-secondary rounded animate-pulse" />
-
-          {/* Value placeholder */}
-          <div className="flex items-baseline gap-2">
-            <div className="h-9 w-20 bg-background-secondary rounded animate-pulse" />
-            <div className="h-6 w-16 bg-background-secondary rounded animate-pulse" />
-          </div>
-        </div>
-
+    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col">
+      <div className="flex items-center justify-between mb-4">
         {/* Icon placeholder */}
-        <div className={cn(
-          CARD_CONFIG.iconSize,
-          "rounded-lg bg-background-secondary animate-pulse"
-        )} />
+        <div className="w-10 h-10 rounded-lg bg-slate-100 animate-pulse" />
+        {/* Badge placeholder */}
+        <div className="h-5 w-12 bg-slate-100 rounded animate-pulse" />
       </div>
 
-      {/* Footer placeholder */}
-      <div className="h-4 w-48 bg-background-secondary rounded animate-pulse" />
+      {/* Title placeholder */}
+      <div className="h-4 w-32 bg-slate-100 rounded animate-pulse mb-2" />
+
+      {/* Value placeholder */}
+      <div className="h-8 w-20 bg-slate-100 rounded animate-pulse mt-1" />
     </div>
   );
 }

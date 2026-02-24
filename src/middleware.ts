@@ -5,7 +5,14 @@ import { auth } from "@/features/authentication"
 export default auth(async function middleware(req: NextRequest) {
   // @ts-ignore - auth agrega la propiedad auth a req
   const session = req.auth
-  const isLoginPage = req.nextUrl.pathname === "/login"
+  const pathname = req.nextUrl.pathname
+  const isLoginPage = pathname === "/login"
+  const isOnboardingPage = pathname === "/onboarding"
+  const isPublicAuthPage =
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password"
 
   // Check for refresh token error - treat as unauthenticated
   if (session?.error === "RefreshAccessTokenError") {
@@ -26,13 +33,21 @@ export default auth(async function middleware(req: NextRequest) {
 
   const isAuth = !!session
 
-  // Si está autenticado y está en /login, redirigir a /
-  if (isLoginPage && isAuth) {
+  // Si está autenticado y está en páginas públicas de autenticación (excepto onboarding), redirigir a /
+  if (isPublicAuthPage && isAuth) {
     return NextResponse.redirect(new URL("/", req.url))
   }
 
-  // Si no está autenticado en cualquier otra ruta, redirigir a /login
-  if (!isLoginPage && !isAuth) {
+  // Allow authenticated users to access onboarding page
+  if (isOnboardingPage && isAuth) {
+    // Onboarding page will handle checking if user needs onboarding
+    const response = NextResponse.next()
+    response.headers.set("x-pathname", req.nextUrl.pathname)
+    return response
+  }
+
+  // Si no está autenticado en cualquier otra ruta que no sea pública o onboarding, redirigir a /login
+  if (!isPublicAuthPage && !isOnboardingPage && !isAuth) {
     return NextResponse.redirect(new URL("/login", req.url))
   }
 

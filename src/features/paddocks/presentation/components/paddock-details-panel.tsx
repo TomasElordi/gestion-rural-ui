@@ -18,6 +18,7 @@ import { Pencil, X } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import type { Paddock } from "../../domain/types";
+import { getPrvStateLabel, getPrvStateColor } from "../../domain/types";
 
 // ============================================================================
 // TYPES
@@ -90,6 +91,66 @@ export function PaddockDetailsPanel({
               <p className="text-2xl font-bold">
                 {paddock.isActive ? "Activo" : "Inactivo"}
               </p>
+            </div>
+          </div>
+
+          {/* PRV State Section */}
+          <div className="border rounded-lg p-4 bg-muted/30">
+            <h3 className="text-sm font-semibold mb-3">Estado PRV (Pastoreo Racional Voisin)</h3>
+
+            <div className="space-y-3">
+              {/* PRV State Badge */}
+              <div className="flex items-center gap-2">
+                <Badge variant={getPrvStateColor(paddock.prv.state)} className="text-sm">
+                  {getPrvStateLabel(paddock.prv.state)}
+                </Badge>
+              </div>
+
+              {/* PRV Details Grid */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                {paddock.prv.lastGrazedAt && (
+                  <div>
+                    <p className="text-muted-foreground">Último Pastoreo</p>
+                    <p className="font-medium">
+                      {format(new Date(paddock.prv.lastGrazedAt), "PPP", { locale: es })}
+                    </p>
+                  </div>
+                )}
+
+                {paddock.prv.restDays !== null && (
+                  <div>
+                    <p className="text-muted-foreground">Días de Descanso</p>
+                    <p className="font-medium text-lg">
+                      {paddock.prv.restDays} días
+                    </p>
+                  </div>
+                )}
+
+                {paddock.prv.currentUgmPerHa !== null && (
+                  <div>
+                    <p className="text-muted-foreground">Carga Animal Actual</p>
+                    <p className="font-medium text-lg">
+                      {paddock.prv.currentUgmPerHa.toFixed(2)} UGM/ha
+                    </p>
+                  </div>
+                )}
+
+                {paddock.prv.activeEventId && (
+                  <div>
+                    <p className="text-muted-foreground">Evento Activo</p>
+                    <p className="font-mono text-xs">
+                      {paddock.prv.activeEventId.slice(0, 8)}...
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* No history message */}
+              {paddock.prv.state === "NO_HISTORY" && (
+                <p className="text-sm text-muted-foreground italic">
+                  Este potrero aún no tiene historial de pastoreo
+                </p>
+              )}
             </div>
           </div>
 

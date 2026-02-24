@@ -16,6 +16,20 @@ export interface GeoJSONPolygon {
 }
 
 // ============================================================================
+// PRV (PASTOREO RACIONAL VOISIN) TYPES
+// ============================================================================
+
+export type PrvState = "OCCUPIED" | "RESTING" | "READY" | "NO_HISTORY";
+
+export interface PrvInfo {
+  state: PrvState;
+  lastGrazedAt: string | null;
+  restDays: number | null;
+  currentUgmPerHa: number | null;
+  activeEventId: string | null;
+}
+
+// ============================================================================
 // PADDOCK TYPES
 // ============================================================================
 
@@ -29,6 +43,7 @@ export interface Paddock {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  prv: PrvInfo;
 }
 
 // ============================================================================
@@ -90,6 +105,8 @@ export interface PaddockFeature {
     description: string | null;
     areaHa: number;
     isActive: boolean;
+    prvState: PrvState;
+    restDays: number | null;
   };
 }
 

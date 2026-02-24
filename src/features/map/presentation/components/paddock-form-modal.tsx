@@ -140,8 +140,8 @@ export function PaddockFormModal({
     }
   };
 
-  const title = mode === "create" ? "Create New Paddock" : "Edit Paddock";
-  const submitLabel = mode === "create" ? "Create Paddock" : "Save Changes";
+  const title = mode === "create" ? "Crear Nuevo Potrero" : "Editar Potrero";
+  const submitLabel = mode === "create" ? "Crear Potrero" : "Guardar Cambios";
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -150,26 +150,28 @@ export function PaddockFormModal({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {mode === "create"
-              ? "Enter the details for the new paddock. The geometry has been captured from the map."
-              : "Update the paddock information below."}
+              ? "Ingresa los detalles del nuevo potrero. La geometría ha sido capturada del mapa."
+              : "Actualiza la información del potrero."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Area display (if available) */}
           {areaHa !== undefined && (
-            <div className="rounded-lg bg-background-secondary p-3">
-              <p className="text-sm text-foreground-secondary">
-                <span className="font-semibold">Area:</span>{" "}
-                {areaHa.toFixed(2)} hectares
+            <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-4">
+              <p className="text-sm font-medium text-emerald-700 mb-1">
+                Área Total
+              </p>
+              <p className="text-2xl font-bold text-emerald-900">
+                {areaHa.toFixed(2)} <span className="text-lg">ha</span>
               </p>
             </div>
           )}
 
           {/* Name field */}
           <div className="space-y-2">
-            <Label htmlFor="paddock-name" className={THEME_CLASSES.label.default}>
-              Name <span className="text-error">*</span>
+            <Label htmlFor="paddock-name" className="text-sm font-semibold text-slate-700">
+              Nombre <span className="text-red-500">*</span>
             </Label>
             <Input
               id="paddock-name"
@@ -177,7 +179,7 @@ export function PaddockFormModal({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Potrero Norte"
+              placeholder="ej: Potrero Norte"
               className={cn(INPUT_CONFIG.height, INPUT_CONFIG.padding)}
               required
               disabled={isSubmitting}
@@ -189,21 +191,21 @@ export function PaddockFormModal({
 
           {/* Description field */}
           <div className="space-y-2">
-            <Label htmlFor="paddock-description" className={THEME_CLASSES.label.default}>
-              Description
+            <Label htmlFor="paddock-description" className="text-sm font-semibold text-slate-700">
+              Descripción
             </Label>
             <textarea
               id="paddock-description"
               name="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g., Frente al camino principal"
+              placeholder="ej: Frente al camino principal"
               className={cn(
                 TEXTAREA_CONFIG.minHeight,
                 TEXTAREA_CONFIG.padding,
-                "w-full rounded-md border border-border bg-background",
-                "text-foreground placeholder:text-foreground-tertiary",
-                "focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-primary/20",
+                "w-full rounded-md border border-slate-200 bg-white",
+                "text-slate-900 placeholder:text-slate-400",
+                "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20",
                 "disabled:opacity-50 disabled:cursor-not-allowed",
                 "resize-y"
               )}
@@ -211,8 +213,8 @@ export function PaddockFormModal({
               maxLength={500}
               rows={3}
             />
-            <p className="text-xs text-foreground-tertiary">
-              {description.length}/500 characters
+            <p className="text-xs text-slate-500">
+              {description.length}/500 caracteres
             </p>
           </div>
 
@@ -229,23 +231,18 @@ export function PaddockFormModal({
               type="button"
               onClick={handleClose}
               disabled={isSubmitting}
-              className={cn(
-                THEME_CLASSES.button.secondary,
-                THEME_CLASSES.button.sizes.md
-              )}
+              variant="outline"
+              className="font-semibold"
             >
-              Cancel
+              Cancelar
             </Button>
 
             <Button
               type="submit"
               disabled={isSubmitting || !name.trim()}
-              className={cn(
-                THEME_CLASSES.button.primary,
-                THEME_CLASSES.button.sizes.md
-              )}
+              className="bg-primary hover:bg-emerald-600 text-white font-semibold shadow-lg shadow-primary/20"
             >
-              {isSubmitting ? "Saving..." : submitLabel}
+              {isSubmitting ? "Guardando..." : submitLabel}
             </Button>
           </DialogFooter>
         </form>

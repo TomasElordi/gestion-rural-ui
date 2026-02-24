@@ -19,11 +19,16 @@
   --color-secondary-light: #FBBF24;
 
   /* Neutral Colors */
+  --background-light: #f8fafc;
   --background-secondary: #F9FAFB;
   --background-tertiary: #F3F4F6;
   --foreground-secondary: #18181B;
   --foreground-tertiary: #3F3F46;
   --foreground-disabled: #A1A1AA;
+
+  /* Sidebar Colors */
+  --sage-dark: #2d3a35;
+  --sage-dark-hover: #3a4943;
 
   --border: oklch(0.922 0 0);
   --border-focus: #A1A1AA;
@@ -99,6 +104,8 @@
 
   /* Background & Foreground */
   --color-background: var(--background);
+  --color-background-light: var(--background-light);
+  --color-background-dark: var(--background-light);
   --color-background-secondary: var(--background-secondary);
   --color-background-tertiary: var(--background-tertiary);
 
@@ -106,6 +113,10 @@
   --color-foreground-secondary: var(--foreground-secondary);
   --color-foreground-tertiary: var(--foreground-tertiary);
   --color-foreground-disabled: var(--foreground-disabled);
+
+  /* Sidebar */
+  --color-sage-dark: var(--sage-dark);
+  --color-sage-dark-hover: var(--sage-dark-hover);
 
   /* Borders */
   --color-border: var(--border);
@@ -172,6 +183,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --background-light: #111827;
     --background-secondary: #18181B;
     --background-tertiary: #27272A;
     --foreground-secondary: #A1A1AA;
@@ -183,6 +195,7 @@
 }
 
 .dark {
+  --background-light: #111827;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

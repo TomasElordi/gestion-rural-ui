@@ -14,6 +14,12 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/shared/presentation/components/ui/dialog";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/shared/presentation/components/ui/tabs";
 import { Input } from "@/shared/presentation/components/ui/input";
 import { Label } from "@/shared/presentation/components/ui/label";
 import { Textarea } from "@/shared/presentation/components/ui/textarea";
@@ -41,7 +47,7 @@ function SubmitButton({ mode }: { mode: "create" | "edit" }) {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" disabled={pending} className="min-w-[140px]">
       {pending ? "Guardando..." : mode === "create" ? "Crear Potrero" : "Guardar Cambios"}
     </Button>
   );
@@ -110,8 +116,8 @@ export function PaddockFormModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="!w-[95vw] !max-w-[1400px] max-h-[90vh] p-0">
+        <DialogHeader className="px-6 pt-6 pb-0">
           <DialogTitle>
             {mode === "create" ? "Crear Nuevo Potrero" : "Editar Potrero"}
           </DialogTitle>
@@ -122,99 +128,131 @@ export function PaddockFormModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-6">
-          {/* Error Message */}
-          {state?.error && (
-            <div className="bg-destructive/10 text-destructive px-4 py-3 rounded-md text-sm">
-              {state.error}
-            </div>
-          )}
+        <Tabs defaultValue="general" className="w-full">
+          <div className="px-6">
+            <TabsList variant="line">
+              <TabsTrigger value="general">General</TabsTrigger>
+              <TabsTrigger value="history" disabled>Historial</TabsTrigger>
+            </TabsList>
+          </div>
 
-          {/* Form Grid: Left = Form, Right = Map */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Left Column: Form Fields */}
-            <div className="space-y-4">
-              {/* Name Field */}
-              <div className="space-y-2">
-                <Label htmlFor="name">Nombre del Potrero *</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="Ej: Potrero Norte"
-                  defaultValue={paddock?.name || ""}
-                  required
-                />
-                {state?.fieldErrors?.name && (
-                  <p className="text-sm text-destructive">
-                    {state.fieldErrors.name[0]}
-                  </p>
-                )}
-              </div>
-
-              {/* Description Field */}
-              <div className="space-y-2">
-                <Label htmlFor="description">Descripción</Label>
-                <Textarea
-                  id="description"
-                  name="description"
-                  placeholder="Ej: Frente al camino principal"
-                  rows={4}
-                  defaultValue={paddock?.description || ""}
-                />
-                {state?.fieldErrors?.description && (
-                  <p className="text-sm text-destructive">
-                    {state.fieldErrors.description[0]}
-                  </p>
-                )}
-              </div>
-
-              {/* Area Display */}
-              {areaHa > 0 && (
-                <div className="bg-muted px-4 py-3 rounded-md">
-                  <p className="text-sm font-medium">Área Calculada</p>
-                  <p className="text-2xl font-bold text-primary">
-                    {areaHa.toFixed(2)} ha
-                  </p>
+          <TabsContent value="general" className="p-0 m-0">
+            <form action={formAction} className="flex flex-col h-full">
+              {/* Error Message */}
+              {state?.error && (
+                <div className="mx-6 mt-4 bg-destructive/10 text-destructive px-4 py-3 rounded-md text-sm">
+                  {state.error}
                 </div>
               )}
 
-              {/* Geometry Validation */}
-              {!geometry && mode === "create" && (
-                <div className="bg-warning/10 text-warning px-4 py-3 rounded-md text-sm">
-                  Dibuja el polígono del potrero en el mapa
-                </div>
-              )}
-            </div>
+              {/* Two Column Layout */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 px-6 py-4 flex-1 overflow-y-auto min-h-[500px]">
+                {/* LEFT COLUMN - Form */}
+                <div className="space-y-6">
+                  {/* Area Display */}
+                  {areaHa > 0 && (
+                    <div className="bg-muted/50 border border-border rounded-lg p-4">
+                      <p className="text-sm font-medium text-muted-foreground mb-1">
+                        Área Calculada
+                      </p>
+                      <div className="flex items-baseline gap-1">
+                        <p className="text-3xl font-bold text-primary">
+                          {areaHa.toFixed(2)}
+                        </p>
+                        <p className="text-lg text-muted-foreground">ha</p>
+                      </div>
+                    </div>
+                  )}
 
-            {/* Right Column: Map Editor */}
-            <div className="space-y-2">
-              <Label>Ubicación del Potrero *</Label>
-              <PaddockMapEditor
-                initialGeometry={paddock?.geometry || null}
-                onGeometryChange={handleGeometryChange}
-                onAreaChange={handleAreaChange}
-                height="450px"
-                enableDrawing={true}
+                  {/* Name Field */}
+                  <div className="space-y-2">
+                    <Label htmlFor="name">
+                      Nombre del Potrero <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="name"
+                      name="name"
+                      type="text"
+                      placeholder="Ej: Potrero Norte"
+                      defaultValue={paddock?.name || ""}
+                      required
+                    />
+                    {state?.fieldErrors?.name && (
+                      <p className="text-sm text-destructive">
+                        {state.fieldErrors.name[0]}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Description Field */}
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Descripción</Label>
+                    <Textarea
+                      id="description"
+                      name="description"
+                      placeholder="Ej: Frente al camino principal"
+                      rows={4}
+                      defaultValue={paddock?.description || ""}
+                    />
+                    {state?.fieldErrors?.description && (
+                      <p className="text-sm text-destructive">
+                        {state.fieldErrors.description[0]}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Geometry Validation */}
+                  {!geometry && mode === "create" && (
+                    <div className="bg-warning/10 text-warning px-4 py-3 rounded-md text-sm">
+                      Dibuja el polígono del potrero en el mapa
+                    </div>
+                  )}
+                </div>
+
+                {/* RIGHT COLUMN - Map */}
+                <div className="space-y-2">
+                  <Label>Ubicación del Potrero *</Label>
+                  <div className="relative h-[calc(100%-2rem)]">
+                    <PaddockMapEditor
+                      initialGeometry={paddock?.geometry || null}
+                      onGeometryChange={handleGeometryChange}
+                      onAreaChange={handleAreaChange}
+                      height="100%"
+                      enableDrawing={true}
+                    />
+                  </div>
+                  {mode === "edit" && (
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Haz clic en el mapa para ajustar los vértices del polígono
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Hidden Geometry Field */}
+              <input
+                type="hidden"
+                name="geometry"
+                value={geometry ? JSON.stringify(geometry) : ""}
               />
+
+              {/* Action Buttons */}
+              <div className="flex justify-end gap-3 px-6 py-4 border-t bg-muted/30">
+                <Button type="button" variant="outline" onClick={onClose}>
+                  Cancelar
+                </Button>
+                <SubmitButton mode={mode} />
+              </div>
+            </form>
+          </TabsContent>
+
+          <TabsContent value="history" className="p-6">
+            <div className="text-center text-muted-foreground py-12">
+              <p className="text-lg font-medium mb-2">Historial de Cambios</p>
+              <p className="text-sm">Esta funcionalidad estará disponible próximamente</p>
             </div>
-          </div>
-
-          {/* Hidden Geometry Field */}
-          <input
-            type="hidden"
-            name="geometry"
-            value={geometry ? JSON.stringify(geometry) : ""}
-          />
-
-          {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancelar
-            </Button>
-            <SubmitButton mode={mode} />
-          </div>
-        </form>
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

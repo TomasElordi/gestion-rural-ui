@@ -7,6 +7,7 @@
 import { getActiveFarmId } from "@/shared/application/farm-helpers";
 import { getPaddocksAction } from "../../application/actions";
 import { PaddocksClient } from "../components/paddocks-client";
+import { CrudPageLayout } from "@/shared/presentation/components/crud";
 
 // ============================================================================
 // COMPONENT
@@ -23,14 +24,14 @@ export async function PaddocksPage() {
   // No active farm - show error state
   if (!farmId) {
     return (
-      <div className="container mx-auto py-8">
+      <CrudPageLayout>
         <div className="bg-warning/10 border border-warning text-warning-foreground px-6 py-4 rounded-lg">
           <h2 className="text-lg font-semibold">No hay campo activo</h2>
           <p className="text-sm mt-1">
             Selecciona un campo desde el selector para gestionar sus potreros
           </p>
         </div>
-      </div>
+      </CrudPageLayout>
     );
   }
 
@@ -40,19 +41,19 @@ export async function PaddocksPage() {
   // Error state
   if (result.error) {
     return (
-      <div className="container mx-auto py-8">
+      <CrudPageLayout>
         <div className="bg-destructive/10 border border-destructive text-destructive-foreground px-6 py-4 rounded-lg">
           <h2 className="text-lg font-semibold">Error al cargar potreros</h2>
           <p className="text-sm mt-1">{result.error}</p>
         </div>
-      </div>
+      </CrudPageLayout>
     );
   }
 
   // Success - render client component with data
   return (
-    <div className="container mx-auto py-8">
+    <CrudPageLayout>
       <PaddocksClient initialPaddocks={result.data || []} />
-    </div>
+    </CrudPageLayout>
   );
 }

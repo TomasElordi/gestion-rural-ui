@@ -12,8 +12,8 @@ import { RegisterMovementButton } from "@/features/grazing-events";
 // ============================================================================
 
 const HEADER_CONFIG = {
-  height: "h-16",
-  padding: "px-6",
+  height: "h-20",
+  padding: "px-8",
   buttonHeight: "h-10",
 } as const;
 
@@ -54,17 +54,16 @@ export async function Header({
   return (
     <header
       className={cn(
-        "bg-background-primary border-b border-border flex items-center justify-between sticky top-0 z-10",
+        "bg-white border-b border-slate-200 flex items-center justify-between sticky top-0 z-40",
         HEADER_CONFIG.height,
         HEADER_CONFIG.padding
       )}
     >
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-4">
         <FarmSelectorServer />
-        <h1 className="text-xl font-semibold text-foreground">{title}</h1>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-6">
         <NotificationsButton count={notificationCount} />
         <RegisterMovementButton />
       </div>

@@ -13,8 +13,7 @@ export const loginCredentialsSchema = z.object({
     .trim(),
   password: z
     .string()
-    .min(1, "La contraseña es requerida")
-    .min(6, "La contraseña debe tener al menos 6 caracteres"),
+    .min(1, "La contraseña es requerida"),
 })
 
 export const authTokensSchema = z.object({
@@ -22,11 +21,57 @@ export const authTokensSchema = z.object({
   refreshToken: z.string(),
 })
 
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .min(1, "El email es requerido")
+    .email("Email inválido")
+    .toLowerCase()
+    .trim(),
+})
+
+export const resetPasswordSchema = z.object({
+  password: z
+    .string()
+    .min(8, "La contraseña debe tener al menos 8 caracteres"),
+  confirmPassword: z
+    .string()
+    .min(1, "Confirma tu contraseña"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Las contraseñas no coinciden",
+  path: ["confirmPassword"],
+})
+
+export const registerSchema = z.object({
+  name: z
+    .string()
+    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .trim(),
+  email: z
+    .string()
+    .min(1, "El email es requerido")
+    .email("Email inválido")
+    .toLowerCase()
+    .trim(),
+  password: z
+    .string()
+    .min(8, "La contraseña debe tener al menos 8 caracteres"),
+  confirmPassword: z
+    .string()
+    .min(1, "Confirma tu contraseña"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Las contraseñas no coinciden",
+  path: ["confirmPassword"],
+})
+
 // ============================================================================
 // DOMAIN TYPES
 // ============================================================================
 
 export type LoginCredentials = z.infer<typeof loginCredentialsSchema>
+export type ForgotPasswordData = z.infer<typeof forgotPasswordSchema>
+export type ResetPasswordData = z.infer<typeof resetPasswordSchema>
+export type RegisterData = z.infer<typeof registerSchema>
 
 export interface AuthTokens {
   accessToken: string

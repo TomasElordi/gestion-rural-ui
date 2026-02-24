@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/shared/presentation/components/ui/dialog";
-import { Button } from "@/shared/presentation/components/ui/button";
-import { THEME_CLASSES } from "@/shared/utils/theme";
-import { cn } from "@/shared/utils/cn";
+import { CrudDeleteModal } from "@/shared/presentation/components/crud";
+import type { CrudDeleteDetail } from "@/shared/presentation/components/crud";
 import type { HerdGroup } from "../../domain/types";
 
 // ============================================================================
@@ -69,82 +61,25 @@ export function DeleteConfirmationModal({
     }
   };
 
+  if (!herdGroup) return null;
+
+  const details: CrudDeleteDetail[] = [
+    { label: "Categoría", value: herdGroup.category || "—" },
+    { label: "Cabezas", value: herdGroup.headCount },
+    { label: "Peso Vivo", value: `${herdGroup.liveWeightKg.toFixed(2)} kg` },
+    { label: "UGM", value: herdGroup.ugm.toFixed(2) },
+  ];
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Eliminar Lote</DialogTitle>
-          <DialogDescription>
-            Esta acción no se puede deshacer.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4 pt-4">
-          <p className="text-sm text-foreground-secondary">
-            ¿Estás seguro de que deseas eliminar el lote{" "}
-            <span className="font-semibold text-foreground">
-              {herdGroup?.name}
-            </span>
-            ?
-          </p>
-
-          {herdGroup && (
-            <div className="bg-gray-50 rounded-md p-4 space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Categoría:</span>
-                <span className="font-medium text-gray-900">
-                  {herdGroup.category || "—"}
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Cabezas:</span>
-                <span className="font-medium text-gray-900">
-                  {herdGroup.headCount}
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Peso Vivo:</span>
-                <span className="font-medium text-gray-900">
-                  {herdGroup.liveWeightKg.toFixed(2)} kg
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">UGM:</span>
-                <span className="font-medium text-gray-900">
-                  {herdGroup.ugm.toFixed(2)}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {error && (
-            <div className={THEME_CLASSES.message.error} role="alert">
-              {error}
-            </div>
-          )}
-
-          <div className="flex gap-3 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={isDeleting}
-              className="flex-1"
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={handleConfirm}
-              disabled={isDeleting}
-              className="flex-1"
-            >
-              {isDeleting ? "Eliminando..." : "Eliminar"}
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <CrudDeleteModal
+      isOpen={isOpen}
+      title="Eliminar Lote"
+      entityName={herdGroup.name}
+      details={details}
+      onConfirm={handleConfirm}
+      onClose={onClose}
+      isDeleting={isDeleting}
+      error={error || undefined}
+    />
   );
 }

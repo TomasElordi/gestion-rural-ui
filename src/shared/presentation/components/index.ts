@@ -16,3 +16,16 @@ export { Providers } from "./providers";
 
 // Layout components
 export * from "./layout";
+
+// Detail display components
+export { DetailGrid } from "./detail-grid";
+export type { DetailGridProps, DetailItem } from "./detail-grid";
+
+export { StatCard } from "./stat-card";
+export type { StatCardProps } from "./stat-card";
+
+export { FloatingPanel } from "./floating-panel";
+export type { FloatingPanelProps } from "./floating-panel";
+
+export { SectionHeader } from "./section-header";
+export type { SectionHeaderProps } from "./section-header";

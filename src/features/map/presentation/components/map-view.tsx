@@ -4,7 +4,7 @@
 // IMPORTS
 // ============================================================================
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useMapLayers } from "../hooks/use-map-layers";
 import { useMapInstance } from "../hooks/use-map-instance";
 import { useMapState } from "../hooks/use-map-state";
@@ -13,6 +13,9 @@ import { useMapModes } from "../hooks/use-map-modes";
 import { useMapActions } from "../hooks/use-map-actions";
 import { useMapLayerSync } from "../hooks/use-map-layer-sync";
 import { registerMovementAction, type MovementData } from "@/features/grazing-events";
+import { farmsApiClient } from "@/features/farms/infrastructure/farms-api-client";
+import type { Farm } from "@/features/farms/domain/types";
+import { useSession } from "next-auth/react";
 import {
   MapContainer,
   MapOverlays,
@@ -61,6 +64,32 @@ export function MapView({ farmId }: MapViewProps) {
   // ============================================================================
 
   const [state, actions] = useMapState();
+  const [farm, setFarm] = useState<Farm | null>(null);
+  const { data: session } = useSession();
+
+  // ============================================================================
+  // FETCH FARM DATA
+  // ============================================================================
+
+  useEffect(() => {
+    async function loadFarm() {
+      if (!farmId || !session?.accessToken) return;
+
+      try {
+        console.log("🏡 [MapView] Loading farm data", { farmId });
+        const farmData = await farmsApiClient.getFarmById(farmId, session.accessToken);
+        console.log("✅ [MapView] Farm data loaded", {
+          farmId,
+          center: farmData.center
+        });
+        setFarm(farmData);
+      } catch (error) {
+        console.error("❌ [MapView] Error loading farm:", error);
+      }
+    }
+
+    loadFarm();
+  }, [farmId, session?.accessToken]);
 
   // ============================================================================
   // DATA FETCHING
@@ -113,10 +142,24 @@ export function MapView({ farmId }: MapViewProps) {
     onGeometryUpdated: handleGeometryUpdated,
   });
 
-  const { map, draw, initializeMap } = useMapInstance({
+  const { map, draw, initializeMap: baseInitializeMap } = useMapInstance({
     onDrawCreate: handleDrawCreate,
     onDrawUpdate: handleDrawUpdate,
   });
+
+  // Wrap initializeMap to pass farm center
+  const initializeMap = useCallback(
+    (container: HTMLDivElement | null) => {
+      const center = farm?.center ? [farm.center.lng, farm.center.lat] as [number, number] : undefined;
+      console.log("🏡 [MapView] Initializing map with farm center", {
+        farmId,
+        farmName: farm?.name,
+        center,
+      });
+      baseInitializeMap(container, center);
+    },
+    [baseInitializeMap, farm, farmId]
+  );
 
   // ============================================================================
   // MODE MANAGEMENT

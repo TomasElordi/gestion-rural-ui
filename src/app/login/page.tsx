@@ -1,3 +1,10 @@
-import { LoginPage } from "@/features/authentication"
+import { Suspense } from "react"
+import { LoginPage, LoginLoading } from "@/features/authentication"
 
-export default LoginPage
+export default function Page() {
+  return (
+    <Suspense fallback={<LoginLoading />}>
+      <LoginPage />
+    </Suspense>
+  )
+}

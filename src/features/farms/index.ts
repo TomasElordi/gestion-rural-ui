@@ -3,8 +3,23 @@
 // ============================================================================
 
 // Domain
-export type { Farm, Farms } from "./domain/types";
-export { farmSchema, farmsSchema } from "./domain/types";
+export type {
+  Farm,
+  Farms,
+  GeoJsonPoint,
+  FarmCenter,
+  CreateFarmInput,
+  UpdateFarmInput,
+} from "./domain/types";
+
+export {
+  farmSchema,
+  farmsSchema,
+  geoJsonPointSchema,
+  farmCenterSchema,
+  createFarmSchema,
+  updateFarmSchema,
+} from "./domain/types";
 
 // Infrastructure
 export { farmsApiClient } from "./infrastructure/farms-api-client";

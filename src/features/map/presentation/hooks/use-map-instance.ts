@@ -27,7 +27,10 @@ import {
 interface UseMapInstanceReturn {
   map: React.MutableRefObject<MaplibreMap | null>;
   draw: React.MutableRefObject<MapboxDraw | null>;
-  initializeMap: (container: HTMLDivElement | null, center?: [number, number]) => void;
+  initializeMap: (
+    container: HTMLDivElement | null,
+    center?: [number, number]
+  ) => void;
 }
 
 interface MapInstanceCallbacks {
@@ -42,7 +45,9 @@ interface MapInstanceCallbacks {
 /**
  * Creates and manages map instance with drawing tools
  */
-export function useMapInstance(callbacks: MapInstanceCallbacks): UseMapInstanceReturn {
+export function useMapInstance(
+  callbacks: MapInstanceCallbacks
+): UseMapInstanceReturn {
   const map = useRef<MaplibreMap | null>(null);
   const draw = useRef<MapboxDraw | null>(null);
 
@@ -56,30 +61,20 @@ export function useMapInstance(callbacks: MapInstanceCallbacks): UseMapInstanceR
 
   const initializeMap = useCallback(
     (container: HTMLDivElement | null, center?: [number, number]) => {
-      console.log("🗺️ [useMapInstance] initializeMap called", {
-        hasContainer: !!container,
-        hasExistingMap: !!map.current,
-        center,
-      });
-
       if (!container) {
-        console.log("🧹 [useMapInstance] No container - cleaning up map");
         cleanupMap(map, draw);
         return;
       }
 
       if (map.current) {
-        console.log("⏭️ [useMapInstance] Map already exists - skipping initialization");
         return;
       }
 
       try {
-        console.log("🆕 [useMapInstance] Creating new map instance");
         map.current = createMapInstance(container, center);
         draw.current = createDrawInstance(map.current, callbacksRef);
 
         setupMapLoadHandler(map.current);
-        console.log("✅ [useMapInstance] Map initialized successfully");
       } catch (error) {
         console.error("❌ [useMapInstance] Error initializing map:", error);
       }
@@ -105,13 +100,11 @@ export function useMapInstance(callbacks: MapInstanceCallbacks): UseMapInstanceR
  * @param container - HTML div element to render the map
  * @param center - Optional center coordinates [lng, lat]. If not provided, uses DEFAULT_CENTER
  */
-function createMapInstance(container: HTMLDivElement, center?: [number, number]): MaplibreMap {
+function createMapInstance(
+  container: HTMLDivElement,
+  center?: [number, number]
+): MaplibreMap {
   const mapCenter = center || DEFAULT_CENTER;
-
-  console.log("🎯 [createMapInstance] Map center", {
-    provided: center,
-    using: mapCenter,
-  });
 
   const mapInstance = new maplibregl.Map({
     container: container,
@@ -183,14 +176,10 @@ function cleanupMap(
   map: React.MutableRefObject<MaplibreMap | null>,
   draw: React.MutableRefObject<MapboxDraw | null>
 ): void {
-  console.log("🧹 [cleanupMap] Cleaning up map", { hasMap: !!map.current });
-
   if (map.current) {
-    console.log("🗑️ [cleanupMap] Removing map instance");
     map.current.remove();
     map.current = null;
   }
 
   draw.current = null;
-  console.log("✅ [cleanupMap] Cleanup complete");
 }

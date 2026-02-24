@@ -8,7 +8,10 @@
  */
 
 import type { Map as MaplibreMap } from "maplibre-gl";
-import type { PaddockFeatureCollection, WaterPointFeatureCollection } from "../../domain/types";
+import type {
+  PaddockFeatureCollection,
+  WaterPointFeatureCollection,
+} from "../../domain/types";
 import {
   LAYER_IDS,
   SOURCE_IDS,
@@ -37,33 +40,23 @@ export function updatePaddocksLayer(
 ): void {
   const sourceExists = map.getSource(SOURCE_IDS.paddocks);
 
-  console.log("🔧 [updatePaddocksLayer] Called", {
-    sourceExists,
-    featuresCount: paddocksGeoJSON.features.length,
-  });
-
   if (sourceExists) {
-    console.log("♻️ [updatePaddocksLayer] Source exists - updating data only");
     updatePaddocksData(map, paddocksGeoJSON);
     return;
   }
 
-  console.log("🆕 [updatePaddocksLayer] Source doesn't exist - creating layer");
   createPaddocksLayer(map, paddocksGeoJSON, onPaddockClick);
 }
 
 /**
  * Updates paddocks data without recreating layers
  */
-function updatePaddocksData(map: MaplibreMap, paddocksGeoJSON: PaddockFeatureCollection): void {
-  console.log("✅ [updatePaddocksData] Updating data only", {
-    featuresCount: paddocksGeoJSON.features.length,
-  });
-
+function updatePaddocksData(
+  map: MaplibreMap,
+  paddocksGeoJSON: PaddockFeatureCollection
+): void {
   const source = map.getSource(SOURCE_IDS.paddocks) as maplibregl.GeoJSONSource;
   source.setData(paddocksGeoJSON);
-
-  console.log("🎯 [updatePaddocksData] Data updated successfully");
 }
 
 /**
@@ -74,9 +67,10 @@ function createPaddocksLayer(
   paddocksGeoJSON: PaddockFeatureCollection,
   onPaddockClick: (paddockId: string) => void
 ): void {
-  console.log("🆕 [createPaddocksLayer] Creating layers for first time");
-
-  cleanupOrphanedLayers(map, [LAYER_IDS.paddocksFill, LAYER_IDS.paddocksOutline]);
+  cleanupOrphanedLayers(map, [
+    LAYER_IDS.paddocksFill,
+    LAYER_IDS.paddocksOutline,
+  ]);
 
   addPaddocksSource(map, paddocksGeoJSON);
   addPaddocksLayers(map);
@@ -86,7 +80,10 @@ function createPaddocksLayer(
 /**
  * Adds paddocks source to map
  */
-function addPaddocksSource(map: MaplibreMap, paddocksGeoJSON: PaddockFeatureCollection): void {
+function addPaddocksSource(
+  map: MaplibreMap,
+  paddocksGeoJSON: PaddockFeatureCollection
+): void {
   map.addSource(SOURCE_IDS.paddocks, {
     type: "geojson",
     data: paddocksGeoJSON,
@@ -118,7 +115,10 @@ function addPaddocksLayers(map: MaplibreMap): void {
 /**
  * Sets up paddocks hover and click interactions
  */
-function setupPaddocksInteractions(map: MaplibreMap, onPaddockClick: (paddockId: string) => void): void {
+function setupPaddocksInteractions(
+  map: MaplibreMap,
+  onPaddockClick: (paddockId: string) => void
+): void {
   setupPaddocksHover(map);
   setupPaddocksClick(map, onPaddockClick);
 }
@@ -173,32 +173,21 @@ function setupPaddocksHover(map: MaplibreMap): void {
 /**
  * Sets up click handler for paddocks
  */
-function setupPaddocksClick(map: MaplibreMap, onPaddockClick: (paddockId: string) => void): void {
+function setupPaddocksClick(
+  map: MaplibreMap,
+  onPaddockClick: (paddockId: string) => void
+): void {
   map.on("click", LAYER_IDS.paddocksFill, (e) => {
     const center = map.getCenter();
-    console.log("🖱️ [setupPaddocksClick] Paddock clicked", {
-      clickLng: e.lngLat.lng.toFixed(6),
-      clickLat: e.lngLat.lat.toFixed(6),
-      centerLng: center.lng.toFixed(6),
-      centerLat: center.lat.toFixed(6),
-      zoom: map.getZoom().toFixed(2),
-    });
 
     if (e.features && e.features.length > 0) {
       const feature = e.features[0];
       const paddockId = feature.properties?.id as string;
 
-      console.log("🎯 [setupPaddocksClick] Paddock ID found", { paddockId });
-
       if (paddockId) {
         onPaddockClick(paddockId);
 
         const centerAfter = map.getCenter();
-        console.log("✅ [setupPaddocksClick] After callback - Map state", {
-          centerLng: centerAfter.lng.toFixed(6),
-          centerLat: centerAfter.lat.toFixed(6),
-          zoom: map.getZoom().toFixed(2),
-        });
       }
     }
   });
@@ -221,33 +210,25 @@ export function updateWaterPointsLayer(
 ): void {
   const sourceExists = map.getSource(SOURCE_IDS.waterPoints);
 
-  console.log("🔧 [updateWaterPointsLayer] Called", {
-    sourceExists,
-    featuresCount: waterPointsGeoJSON.features.length,
-  });
-
   if (sourceExists) {
-    console.log("♻️ [updateWaterPointsLayer] Source exists - updating data only");
     updateWaterPointsData(map, waterPointsGeoJSON);
     return;
   }
 
-  console.log("🆕 [updateWaterPointsLayer] Source doesn't exist - creating layer");
   createWaterPointsLayer(map, waterPointsGeoJSON, onWaterPointClick);
 }
 
 /**
  * Updates water points data without recreating layers
  */
-function updateWaterPointsData(map: MaplibreMap, waterPointsGeoJSON: WaterPointFeatureCollection): void {
-  console.log("✅ [updateWaterPointsData] Updating data only", {
-    featuresCount: waterPointsGeoJSON.features.length,
-  });
-
-  const source = map.getSource(SOURCE_IDS.waterPoints) as maplibregl.GeoJSONSource;
+function updateWaterPointsData(
+  map: MaplibreMap,
+  waterPointsGeoJSON: WaterPointFeatureCollection
+): void {
+  const source = map.getSource(
+    SOURCE_IDS.waterPoints
+  ) as maplibregl.GeoJSONSource;
   source.setData(waterPointsGeoJSON);
-
-  console.log("🎯 [updateWaterPointsData] Data updated successfully");
 }
 
 /**
@@ -258,8 +239,6 @@ function createWaterPointsLayer(
   waterPointsGeoJSON: WaterPointFeatureCollection,
   onWaterPointClick: (waterPointId: string) => void
 ): void {
-  console.log("🆕 [createWaterPointsLayer] Creating layers for first time");
-
   cleanupOrphanedLayers(map, [LAYER_IDS.waterPoints]);
 
   addWaterPointsSource(map, waterPointsGeoJSON);
@@ -270,7 +249,10 @@ function createWaterPointsLayer(
 /**
  * Adds water points source to map
  */
-function addWaterPointsSource(map: MaplibreMap, waterPointsGeoJSON: WaterPointFeatureCollection): void {
+function addWaterPointsSource(
+  map: MaplibreMap,
+  waterPointsGeoJSON: WaterPointFeatureCollection
+): void {
   map.addSource(SOURCE_IDS.waterPoints, {
     type: "geojson",
     data: waterPointsGeoJSON,
@@ -351,32 +333,21 @@ function setupWaterPointsHover(map: MaplibreMap): void {
 /**
  * Sets up click handler for water points
  */
-function setupWaterPointsClick(map: MaplibreMap, onWaterPointClick: (waterPointId: string) => void): void {
+function setupWaterPointsClick(
+  map: MaplibreMap,
+  onWaterPointClick: (waterPointId: string) => void
+): void {
   map.on("click", LAYER_IDS.waterPoints, (e) => {
     const center = map.getCenter();
-    console.log("🖱️ [setupWaterPointsClick] Water point clicked", {
-      clickLng: e.lngLat.lng.toFixed(6),
-      clickLat: e.lngLat.lat.toFixed(6),
-      centerLng: center.lng.toFixed(6),
-      centerLat: center.lat.toFixed(6),
-      zoom: map.getZoom().toFixed(2),
-    });
 
     if (e.features && e.features.length > 0) {
       const feature = e.features[0];
       const waterPointId = feature.properties?.id as string;
 
-      console.log("🎯 [setupWaterPointsClick] Water point ID found", { waterPointId });
-
       if (waterPointId) {
         onWaterPointClick(waterPointId);
 
         const centerAfter = map.getCenter();
-        console.log("✅ [setupWaterPointsClick] After callback - Map state", {
-          centerLng: centerAfter.lng.toFixed(6),
-          centerLat: centerAfter.lat.toFixed(6),
-          zoom: map.getZoom().toFixed(2),
-        });
       }
     }
   });
@@ -392,7 +363,6 @@ function setupWaterPointsClick(map: MaplibreMap, onWaterPointClick: (waterPointI
 function cleanupOrphanedLayers(map: MaplibreMap, layerIds: string[]): void {
   layerIds.forEach((layerId) => {
     if (map.getLayer(layerId)) {
-      console.log(`🧹 [cleanupOrphanedLayers] Removing orphaned layer: ${layerId}`);
       map.removeLayer(layerId);
     }
   });

@@ -99,22 +99,13 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
   };
 
   useEffect(() => {
-    console.log("🔁 [useMapLayers] Effect triggered", {
-      farmId,
-      hasAccessToken: !!session?.accessToken,
-      status,
-      refreshTrigger,
-    });
-
     // Wait for session to load
     if (status === "loading") {
-      console.log("⏸️ [useMapLayers] Waiting for session to load");
       return;
     }
 
     // If no session, set error
     if (!session?.accessToken) {
-      console.log("❌ [useMapLayers] No access token");
       setError("No authentication token available");
       setIsLoading(false);
       return;
@@ -124,7 +115,6 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
 
     async function loadMapLayers() {
       try {
-        console.log("📡 [useMapLayers] Fetching map layers from API");
         setIsLoading(true);
         setError(null);
 
@@ -134,15 +124,10 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
         );
 
         if (isMounted) {
-          console.log("✅ [useMapLayers] Map layers loaded successfully", {
-            paddocksCount: response.paddocks.length,
-            waterPointsCount: response.waterPoints.length,
-          });
           setData(response);
         }
       } catch (err) {
         if (isMounted) {
-          console.error("❌ [useMapLayers] Failed to load map layers", err);
           setError(
             err instanceof Error ? err.message : "Failed to load map layers"
           );
@@ -168,10 +153,6 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
     if (result) {
       (result as any)._id = Math.random().toString(36).substr(2, 9);
     }
-    console.log("🔄 [useMapLayers] paddocksGeoJSON recalculated", {
-      featuresCount: result?.features.length ?? 0,
-      objectId: (result as any)?._id || "null",
-    });
     return result;
   }, [data]);
 
@@ -181,10 +162,6 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
     if (result) {
       (result as any)._id = Math.random().toString(36).substr(2, 9);
     }
-    console.log("🔄 [useMapLayers] waterPointsGeoJSON recalculated", {
-      featuresCount: result?.features.length ?? 0,
-      objectId: (result as any)?._id || "null",
-    });
     return result;
   }, [data]);
 

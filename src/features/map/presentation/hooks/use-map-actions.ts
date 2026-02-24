@@ -183,8 +183,6 @@ async function createPaddockHandler(
   data: PaddockFormData,
   geometry: GeoJSONPolygon
 ): Promise<void> {
-  console.log("➕ [createPaddockHandler] Creating new paddock");
-
   const result = await createPaddockDirectAction(farmId, {
     name: data.name,
     description: data.description || null,
@@ -194,8 +192,6 @@ async function createPaddockHandler(
   if (result.error) {
     throw new Error(result.error);
   }
-
-  console.log("✅ [createPaddockHandler] Paddock created successfully");
 }
 
 async function updatePaddockHandler(
@@ -204,8 +200,6 @@ async function updatePaddockHandler(
   data: PaddockFormData,
   geometry: GeoJSONPolygon
 ): Promise<void> {
-  console.log("✏️ [updatePaddockHandler] Updating paddock:", paddockId);
-
   const result = await updatePaddockAction(farmId, paddockId, {
     name: data.name,
     description: data.description || null,
@@ -215,23 +209,17 @@ async function updatePaddockHandler(
   if (result.error) {
     throw new Error(result.error);
   }
-
-  console.log("✅ [updatePaddockHandler] Paddock updated successfully");
 }
 
 async function deletePaddockHandler(
   farmId: string,
   paddockId: string
 ): Promise<void> {
-  console.log("🗑️ [deletePaddockHandler] Deleting paddock:", paddockId);
-
   const result = await deletePaddockAction(farmId, paddockId);
 
   if (result.error) {
     throw new Error(result.error);
   }
-
-  console.log("✅ [deletePaddockHandler] Paddock deleted successfully");
 }
 
 // ============================================================================
@@ -243,8 +231,6 @@ async function createWaterPointHandler(
   data: WaterPointFormData,
   geometry: GeoJSONPoint
 ): Promise<void> {
-  console.log("➕ [createWaterPointHandler] Creating new water point");
-
   const result = await createWaterPointDirectAction(farmId, {
     name: data.name,
     type: data.type,
@@ -254,8 +240,6 @@ async function createWaterPointHandler(
   if (result.error) {
     throw new Error(result.error);
   }
-
-  console.log("✅ [createWaterPointHandler] Water point created successfully");
 }
 
 async function updateWaterPointHandler(
@@ -264,11 +248,6 @@ async function updateWaterPointHandler(
   data: WaterPointFormData,
   geometry: GeoJSONPoint
 ): Promise<void> {
-  console.log(
-    "✏️ [updateWaterPointHandler] Updating water point:",
-    waterPointId
-  );
-
   const result = await updateWaterPointAction(farmId, waterPointId, {
     name: data.name,
     type: data.type,
@@ -278,26 +257,17 @@ async function updateWaterPointHandler(
   if (result.error) {
     throw new Error(result.error);
   }
-
-  console.log("✅ [updateWaterPointHandler] Water point updated successfully");
 }
 
 async function deleteWaterPointHandler(
   farmId: string,
   waterPointId: string
 ): Promise<void> {
-  console.log(
-    "🗑️ [deleteWaterPointHandler] Deleting water point:",
-    waterPointId
-  );
-
   const result = await deleteWaterPointAction(farmId, waterPointId);
 
   if (result.error) {
     throw new Error(result.error);
   }
-
-  console.log("✅ [deleteWaterPointHandler] Water point deleted successfully");
 }
 
 // ============================================================================

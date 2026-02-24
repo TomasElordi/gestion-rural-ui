@@ -7,12 +7,24 @@
  * Centralizes modal rendering logic
  */
 
-import type { Paddock, WaterPoint, GeoJSONPolygon, GeoJSONPoint, HerdGroup, WaterPointType } from "../../domain/types";
+import type {
+  WaterPoint,
+  GeoJSONPolygon,
+  GeoJSONPoint,
+  HerdGroup,
+  WaterPointType,
+} from "../../domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 import type { GrazingEvent } from "@/features/grazing-events";
-import type { MapMode } from "../types/map-internal-types";
 import { PaddockFormModal, type PaddockFormData } from "./paddock-form-modal";
-import { WaterPointFormModal, type WaterPointFormData } from "./water-point-form-modal";
-import { MovementRegistrationModal, type MovementData } from "@/features/grazing-events";
+import {
+  WaterPointFormModal,
+  type WaterPointFormData,
+} from "./water-point-form-modal";
+import {
+  MovementRegistrationModal,
+  type MovementData,
+} from "@/features/grazing-events";
 import { DeleteConfirmationModal } from "./delete-confirmation-modal";
 
 // ============================================================================
@@ -141,6 +153,12 @@ export function MapModals({
 // HELPER FUNCTIONS
 // ============================================================================
 
-function isPaddockEntity(entity: Paddock | WaterPoint | null): entity is Paddock {
-  return entity !== null && "geometry" in entity && entity.geometry?.type === "Polygon";
+function isPaddockEntity(
+  entity: Paddock | WaterPoint | null
+): entity is Paddock {
+  return (
+    entity !== null &&
+    "geometry" in entity &&
+    entity.geometry?.type === "Polygon"
+  );
 }

@@ -11,12 +11,15 @@ import { useEffect, useRef } from "react";
 import type { Map as MaplibreMap } from "maplibre-gl";
 import maplibregl from "maplibre-gl";
 import type {
-  Paddock,
   WaterPoint,
   PaddockFeatureCollection,
   WaterPointFeatureCollection,
 } from "../../domain/types";
-import { updatePaddocksLayer, updateWaterPointsLayer } from "../utils/layer-manager";
+import type { Paddock } from "@/features/paddocks/domain/types";
+import {
+  updatePaddocksLayer,
+  updateWaterPointsLayer,
+} from "../utils/layer-manager";
 import { FIT_BOUNDS_OPTIONS } from "../config/map-constants";
 
 // ============================================================================
@@ -51,7 +54,8 @@ function setupMapMovementMonitor(map: MaplibreMap): () => void {
     const zoom = map.getZoom();
 
     const moved = lastCenter
-      ? Math.abs(center.lng - lastCenter.lng) > 0.0001 || Math.abs(center.lat - lastCenter.lat) > 0.0001
+      ? Math.abs(center.lng - lastCenter.lng) > 0.0001 ||
+        Math.abs(center.lat - lastCenter.lat) > 0.0001
       : true;
 
     const zoomed = lastZoom ? Math.abs(zoom - lastZoom) > 0.01 : true;
@@ -145,10 +149,13 @@ export function useMapLayerSync({
   // Reset initial load flag when farmId changes
   useEffect(() => {
     if (currentFarmId.current !== farmId) {
-      console.log("🔄 [useMapLayerSync] farmId changed - resetting initial load flag", {
-        oldFarmId: currentFarmId.current,
-        newFarmId: farmId,
-      });
+      console.log(
+        "🔄 [useMapLayerSync] farmId changed - resetting initial load flag",
+        {
+          oldFarmId: currentFarmId.current,
+          newFarmId: farmId,
+        }
+      );
       initialLoadComplete.current = false;
       currentFarmId.current = farmId;
     }
@@ -162,9 +169,13 @@ export function useMapLayerSync({
       hasPaddocksGeoJSON: !!paddocksGeoJSON,
       featuresCount: paddocksGeoJSON?.features.length || 0,
       initialLoadComplete: initialLoadComplete.current,
-      currentMapCenter: center ? `${center.lng.toFixed(6)}, ${center.lat.toFixed(6)}` : 'N/A',
-      currentZoom: map.current?.getZoom().toFixed(2) || 'N/A',
-      geoJSONObjectId: paddocksGeoJSON ? (paddocksGeoJSON as any)._id || 'no-id' : 'null',
+      currentMapCenter: center
+        ? `${center.lng.toFixed(6)}, ${center.lat.toFixed(6)}`
+        : "N/A",
+      currentZoom: map.current?.getZoom().toFixed(2) || "N/A",
+      geoJSONObjectId: paddocksGeoJSON
+        ? (paddocksGeoJSON as any)._id || "no-id"
+        : "null",
     });
 
     if (!map.current || !paddocksGeoJSON) return;
@@ -176,18 +187,24 @@ export function useMapLayerSync({
 
       // Update/create layer using callback ref
       updatePaddocksLayer(mapInstance, paddocksGeoJSON, (paddockId: string) => {
-        console.log("🎯 [useMapLayerSync] Paddock click callback fired", { paddockId });
+        console.log("🎯 [useMapLayerSync] Paddock click callback fired", {
+          paddockId,
+        });
         const paddock = paddocksRef.current.find((p) => p.id === paddockId);
         if (paddock) {
           onPaddockClickRef.current(paddock);
         } else {
-          console.warn("⚠️ [useMapLayerSync] Paddock not found in ref", { paddockId });
+          console.warn("⚠️ [useMapLayerSync] Paddock not found in ref", {
+            paddockId,
+          });
         }
       });
 
       // Fit bounds only on first load - use 'idle' event to ensure map is ready
       if (!initialLoadComplete.current && paddocksGeoJSON.features.length > 0) {
-        console.log("📍 [useMapLayerSync] First load - will fit bounds after map is idle");
+        console.log(
+          "📍 [useMapLayerSync] First load - will fit bounds after map is idle"
+        );
         mapInstance.once("idle", () => {
           console.log("📍 [useMapLayerSync] Map is idle, fitting bounds now");
           fitBoundsToPaddocks(mapInstance, paddocksGeoJSON);
@@ -214,11 +231,15 @@ export function useMapLayerSync({
       hasMap: !!map.current,
       hasWaterPointsGeoJSON: !!waterPointsGeoJSON,
       featuresCount: waterPointsGeoJSON?.features.length || 0,
-      geoJSONObjectId: waterPointsGeoJSON ? (waterPointsGeoJSON as any)._id || 'no-id' : 'null',
+      geoJSONObjectId: waterPointsGeoJSON
+        ? (waterPointsGeoJSON as any)._id || "no-id"
+        : "null",
     });
 
     if (!map.current || !waterPointsGeoJSON) {
-      console.log("⏭️ [useMapLayerSync] Skipping water points sync - no map or data");
+      console.log(
+        "⏭️ [useMapLayerSync] Skipping water points sync - no map or data"
+      );
       return;
     }
 
@@ -228,26 +249,40 @@ export function useMapLayerSync({
       console.log("🔄 [useMapLayerSync] Syncing water points layer");
 
       // Update/create layer using callback ref
-      updateWaterPointsLayer(mapInstance, waterPointsGeoJSON, (waterPointId: string) => {
-        console.log("🎯 [useMapLayerSync] Water point click callback fired", { waterPointId });
-        const waterPoint = waterPointsRef.current.find((wp) => wp.id === waterPointId);
-        if (waterPoint) {
-          onWaterPointClickRef.current(waterPoint);
-        } else {
-          console.warn("⚠️ [useMapLayerSync] Water point not found in ref", { waterPointId });
+      updateWaterPointsLayer(
+        mapInstance,
+        waterPointsGeoJSON,
+        (waterPointId: string) => {
+          console.log("🎯 [useMapLayerSync] Water point click callback fired", {
+            waterPointId,
+          });
+          const waterPoint = waterPointsRef.current.find(
+            (wp) => wp.id === waterPointId
+          );
+          if (waterPoint) {
+            onWaterPointClickRef.current(waterPoint);
+          } else {
+            console.warn("⚠️ [useMapLayerSync] Water point not found in ref", {
+              waterPointId,
+            });
+          }
         }
-      });
+      );
     };
 
     // Use same pattern as paddocks - wait for style to be loaded or load event
     if (mapInstance.isStyleLoaded()) {
-      console.log("✅ [useMapLayerSync] Map style loaded, syncing water points immediately");
+      console.log(
+        "✅ [useMapLayerSync] Map style loaded, syncing water points immediately"
+      );
       syncWaterPoints();
     } else {
       console.log("⏳ [useMapLayerSync] Waiting for map to be ready...");
       // Use 'idle' event which fires after map is fully loaded and rendered
       mapInstance.once("idle", () => {
-        console.log("✅ [useMapLayerSync] Map is idle, syncing water points now");
+        console.log(
+          "✅ [useMapLayerSync] Map is idle, syncing water points now"
+        );
         syncWaterPoints();
       });
     }
@@ -274,7 +309,10 @@ export function useMapLayerSync({
 /**
  * Fits map bounds to show all paddocks
  */
-function fitBoundsToPaddocks(map: MaplibreMap, paddocksGeoJSON: PaddockFeatureCollection): void {
+function fitBoundsToPaddocks(
+  map: MaplibreMap,
+  paddocksGeoJSON: PaddockFeatureCollection
+): void {
   console.log("📍 [fitBoundsToPaddocks] Fitting bounds to paddocks");
 
   const centerBefore = map.getCenter();

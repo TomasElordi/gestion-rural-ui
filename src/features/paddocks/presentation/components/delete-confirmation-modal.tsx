@@ -8,7 +8,7 @@
 import { useState } from "react";
 import { CrudDeleteModal } from "@/shared/presentation/components/crud";
 import type { CrudDeleteDetail } from "@/shared/presentation/components/crud";
-import type { Paddock } from "../../domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 
 // ============================================================================
 // TYPES

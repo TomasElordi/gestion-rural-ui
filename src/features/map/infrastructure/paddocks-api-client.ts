@@ -1,5 +1,13 @@
-import { apiClient, type ApiFetchOptions } from "@/shared/infrastructure/http/api-client";
-import type { Paddock, CreatePaddockInput, UpdatePaddockInput, PrvInfo } from "../domain/types";
+import {
+  apiClient,
+  type ApiFetchOptions,
+} from "@/shared/infrastructure/http/api-client";
+import type {
+  CreatePaddockInput,
+  UpdatePaddockInput,
+  PrvInfo,
+} from "../domain/types";
+import { Paddock } from "@/features/paddocks";
 
 // ============================================================================
 // TYPES

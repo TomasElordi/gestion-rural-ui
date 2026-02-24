@@ -60,7 +60,11 @@ const COLUMN_CONFIG = {
 export function DetailGrid({ items, columns = 2, className }: DetailGridProps) {
   return (
     <div
-      className={cn("grid gap-3 text-sm", COLUMN_CONFIG[columns], className)}
+      className={cn(
+        "grid gap-3 text-sm",
+        COLUMN_CONFIG[columns as keyof typeof COLUMN_CONFIG],
+        className
+      )}
     >
       {items.map((item, index) => (
         <div key={index} className={item.className}>

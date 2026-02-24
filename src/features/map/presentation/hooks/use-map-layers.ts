@@ -7,12 +7,11 @@ import type {
   MapLayersResponse,
   PaddockFeatureCollection,
   WaterPointFeatureCollection,
-  Paddock,
   WaterPoint,
   HerdGroup,
 } from "../../domain/types";
 import type { GrazingEvent } from "@/features/grazing-events";
-
+import type { Paddock } from "@/features/paddocks/domain/types";
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -171,7 +170,7 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
     }
     console.log("🔄 [useMapLayers] paddocksGeoJSON recalculated", {
       featuresCount: result?.features.length ?? 0,
-      objectId: (result as any)?._id || 'null',
+      objectId: (result as any)?._id || "null",
     });
     return result;
   }, [data]);
@@ -184,7 +183,7 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
     }
     console.log("🔄 [useMapLayers] waterPointsGeoJSON recalculated", {
       featuresCount: result?.features.length ?? 0,
-      objectId: (result as any)?._id || 'null',
+      objectId: (result as any)?._id || "null",
     });
     return result;
   }, [data]);

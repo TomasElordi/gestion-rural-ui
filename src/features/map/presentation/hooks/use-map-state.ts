@@ -8,9 +8,13 @@
  */
 
 import { useState } from "react";
-import type { Paddock, WaterPoint, GeoJSONPolygon, GeoJSONPoint } from "../../domain/types";
+import type {
+  WaterPoint,
+  GeoJSONPolygon,
+  GeoJSONPoint,
+} from "../../domain/types";
 import type { MapMode } from "../types/map-internal-types";
-
+import type { Paddock } from "@/features/paddocks/domain/types";
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -108,20 +112,27 @@ const INITIAL_STATE: MapState = {
 export function useMapState(): UseMapStateReturn {
   // Selection state
   const [selectedPaddock, setSelectedPaddock] = useState<Paddock | null>(null);
-  const [selectedWaterPoint, setSelectedWaterPoint] = useState<WaterPoint | null>(null);
+  const [selectedWaterPoint, setSelectedWaterPoint] =
+    useState<WaterPoint | null>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [isWaterPointPanelOpen, setIsWaterPointPanelOpen] = useState(false);
 
   // Drawing state
   const [mapMode, setMapMode] = useState<MapMode>("view");
-  const [drawnGeometry, setDrawnGeometry] = useState<GeoJSONPolygon | GeoJSONPoint | null>(null);
-  const [calculatedArea, setCalculatedArea] = useState<number | undefined>(undefined);
+  const [drawnGeometry, setDrawnGeometry] = useState<
+    GeoJSONPolygon | GeoJSONPoint | null
+  >(null);
+  const [calculatedArea, setCalculatedArea] = useState<number | undefined>(
+    undefined
+  );
   const [isEditingPaddock, setIsEditingPaddock] = useState(false);
 
   // Form state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-  const [isWaterPointFormModalOpen, setIsWaterPointFormModalOpen] = useState(false);
-  const [isGrazingEventFormModalOpen, setIsGrazingEventFormModalOpen] = useState(false);
+  const [isWaterPointFormModalOpen, setIsWaterPointFormModalOpen] =
+    useState(false);
+  const [isGrazingEventFormModalOpen, setIsGrazingEventFormModalOpen] =
+    useState(false);
 
   // Delete state
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);

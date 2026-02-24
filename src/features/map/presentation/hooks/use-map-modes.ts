@@ -10,7 +10,8 @@
 import { useCallback, useRef, useEffect } from "react";
 import type { Map as MaplibreMap, MapMouseEvent } from "maplibre-gl";
 import type MapboxDraw from "@mapbox/mapbox-gl-draw";
-import type { Paddock, WaterPoint, GeoJSONPoint } from "../../domain/types";
+import type { WaterPoint, GeoJSONPoint } from "../../domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 import type { MapMode } from "../types/map-internal-types";
 import { MAP_CURSORS } from "../config/map-constants";
 
@@ -78,7 +79,11 @@ export function useMapModes({
           break;
 
         case "edit":
-          enterEditPaddockMode(draw.current, selectedPaddock, callbacks.setIsEditingPaddock);
+          enterEditPaddockMode(
+            draw.current,
+            selectedPaddock,
+            callbacks.setIsEditingPaddock
+          );
           break;
 
         case "draw-water-point":
@@ -101,7 +106,11 @@ export function useMapModes({
 
         case "view":
         default:
-          enterViewMode(map.current, draw.current, callbacks.setIsEditingPaddock);
+          enterViewMode(
+            map.current,
+            draw.current,
+            callbacks.setIsEditingPaddock
+          );
           break;
       }
     },
@@ -120,7 +129,10 @@ export function useMapModes({
 /**
  * Enters draw paddock mode (polygon drawing)
  */
-function enterDrawPaddockMode(draw: MapboxDraw, setIsEditingPaddock: (editing: boolean) => void): void {
+function enterDrawPaddockMode(
+  draw: MapboxDraw,
+  setIsEditingPaddock: (editing: boolean) => void
+): void {
   draw.changeMode("draw_polygon");
   setIsEditingPaddock(true);
 }

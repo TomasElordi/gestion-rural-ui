@@ -11,7 +11,7 @@ import {
 import { Button } from "@/shared/presentation/components/ui/button";
 import { THEME_CLASSES } from "@/shared/utils/theme";
 import { cn } from "@/shared/utils/cn";
-import type { Paddock } from "../../domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 
 // ============================================================================
 // TYPES
@@ -75,7 +75,9 @@ export function DeleteConfirmationModal({
             </p>
             {paddock && (
               <p className="text-xs text-error-text/80">
-                El potrero <span className="font-semibold">"{paddock.name}"</span> será eliminado permanentemente.
+                El potrero{" "}
+                <span className="font-semibold">"{paddock.name}"</span> será
+                eliminado permanentemente.
               </p>
             )}
           </div>

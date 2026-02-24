@@ -7,13 +7,23 @@
  * These types are not exported from the feature domain
  */
 
-import type { Paddock, WaterPoint, GeoJSONPolygon, GeoJSONPoint } from "../../domain/types";
+import type {
+  WaterPoint,
+  GeoJSONPolygon,
+  GeoJSONPoint,
+} from "../../domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 
 // ============================================================================
 // MAP MODE
 // ============================================================================
 
-export type MapMode = "view" | "draw" | "edit" | "draw-water-point" | "edit-water-point";
+export type MapMode =
+  | "view"
+  | "draw"
+  | "edit"
+  | "draw-water-point"
+  | "edit-water-point";
 
 // ============================================================================
 // SELECTION STATE
@@ -59,6 +69,10 @@ export interface DeleteState {
 // MAP STATE (Combined)
 // ============================================================================
 
-export interface MapState extends SelectionState, DrawingState, FormState, DeleteState {
+export interface MapState
+  extends SelectionState,
+    DrawingState,
+    FormState,
+    DeleteState {
   mapMode: MapMode;
 }

@@ -29,7 +29,7 @@ import { Calendar } from "@/shared/presentation/components/ui/calendar";
 import { THEME_CLASSES } from "@/shared/utils/theme";
 import { cn } from "@/shared/utils/cn";
 import type { HerdGroup } from "@/features/map/domain/types";
-import type { Paddock } from "@/features/map/domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 import type { GrazingEvent } from "../../domain/types";
 
 // ============================================================================
@@ -88,10 +88,10 @@ export interface MovementData {
 function getCurrentDateTime(): string {
   const now = new Date();
   const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  const hours = String(now.getHours()).padStart(2, '0');
-  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  const hours = String(now.getHours()).padStart(2, "0");
+  const minutes = String(now.getMinutes()).padStart(2, "0");
 
   return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
@@ -226,12 +226,17 @@ function DestinationPaddockSelector({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="destinationPaddock" className={THEME_CLASSES.label.default}>
+      <Label
+        htmlFor="destinationPaddock"
+        className={THEME_CLASSES.label.default}
+      >
         {MODAL_CONFIG.destinationPaddockLabel}
       </Label>
       <Select value={selectedId} onValueChange={onSelect} disabled={disabled}>
         <SelectTrigger id="destinationPaddock">
-          <SelectValue placeholder={MODAL_CONFIG.destinationPaddockPlaceholder} />
+          <SelectValue
+            placeholder={MODAL_CONFIG.destinationPaddockPlaceholder}
+          />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="none">{MODAL_CONFIG.noPaddockOption}</SelectItem>
@@ -257,9 +262,7 @@ function DateTimeInput({
 }) {
   // Parse the datetime-local value
   const date = value ? new Date(value) : new Date();
-  const timeValue = value
-    ? format(date, "HH:mm")
-    : format(new Date(), "HH:mm");
+  const timeValue = value ? format(date, "HH:mm") : format(new Date(), "HH:mm");
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
     if (!selectedDate) return;
@@ -336,7 +339,13 @@ function ActionButtons({
   isDisabled: boolean;
 }) {
   return (
-    <div className={cn("flex justify-end", BUTTON_CONFIG.spacing, BUTTON_CONFIG.containerSpacing)}>
+    <div
+      className={cn(
+        "flex justify-end",
+        BUTTON_CONFIG.spacing,
+        BUTTON_CONFIG.containerSpacing
+      )}
+    >
       <Button
         type="button"
         onClick={onCancel}
@@ -389,7 +398,9 @@ export function MovementRegistrationModal({
 }: MovementRegistrationModalProps) {
   const [selectedHerdGroupId, setSelectedHerdGroupId] = useState("");
   const [selectedDestinationId, setSelectedDestinationId] = useState("");
-  const [movementDateTime, setMovementDateTime] = useState(getCurrentDateTime());
+  const [movementDateTime, setMovementDateTime] = useState(
+    getCurrentDateTime()
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Get current paddock for selected herd group
@@ -415,7 +426,8 @@ export function MovementRegistrationModal({
   }, [isOpen]);
 
   const handleSubmit = async () => {
-    if (!selectedHerdGroupId || !selectedDestinationId || !movementDateTime) return;
+    if (!selectedHerdGroupId || !selectedDestinationId || !movementDateTime)
+      return;
 
     setIsSubmitting(true);
 

@@ -9,7 +9,7 @@ import {
   updateGrazingEvent,
 } from "../infrastructure/grazing-events-api-client";
 import type { GrazingEvent } from "../domain/types";
-import type { Paddock } from "@/features/map/domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 
 // ============================================================================
 // TYPES
@@ -232,7 +232,8 @@ export async function registerMovementFormAction(
     // Extract and validate form data
     const herdGroupId = formData.get("herdGroupId") as string;
     const sourcePaddockId = (formData.get("sourcePaddockId") as string) || null;
-    const destinationPaddockId = (formData.get("destinationPaddockId") as string) || null;
+    const destinationPaddockId =
+      (formData.get("destinationPaddockId") as string) || null;
     const movementDateTime = formData.get("movementDateTime") as string;
 
     if (!herdGroupId) {
@@ -265,7 +266,10 @@ export async function registerMovementFormAction(
   } catch (error) {
     console.error("[registerMovementFormAction] Error:", error);
     return {
-      error: error instanceof Error ? error.message : "Error al registrar el movimiento",
+      error:
+        error instanceof Error
+          ? error.message
+          : "Error al registrar el movimiento",
     };
   }
 }

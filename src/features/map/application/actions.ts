@@ -10,7 +10,6 @@ import {
   type UpdatePaddockInput,
   type CreateWaterPointInput,
   type UpdateWaterPointInput,
-  type Paddock,
   type WaterPoint,
 } from "../domain/types";
 import {
@@ -34,6 +33,7 @@ import {
   deleteWaterPoint,
 } from "../infrastructure/water-points-api-client";
 import { ApiError } from "@/shared/infrastructure/http/api-client";
+import { Paddock } from "@/features/paddocks";
 
 // ============================================================================
 // TYPES
@@ -151,7 +151,9 @@ export async function createPaddockDirectAction(
     const validation = createPaddockSchema.safeParse(data);
 
     if (!validation.success) {
-      const firstError = Object.values(validation.error.flatten().fieldErrors)[0]?.[0];
+      const firstError = Object.values(
+        validation.error.flatten().fieldErrors
+      )[0]?.[0];
       return {
         error: firstError || "Validation failed",
       };
@@ -200,7 +202,9 @@ export async function updatePaddockAction(
     const validation = updatePaddockSchema.safeParse(data);
 
     if (!validation.success) {
-      const firstError = Object.values(validation.error.flatten().fieldErrors)[0]?.[0];
+      const firstError = Object.values(
+        validation.error.flatten().fieldErrors
+      )[0]?.[0];
       return {
         error: firstError || "Validation failed",
       };
@@ -280,7 +284,9 @@ export async function createWaterPointDirectAction(
     const validation = createWaterPointSchema.safeParse(data);
 
     if (!validation.success) {
-      const firstError = Object.values(validation.error.flatten().fieldErrors)[0]?.[0];
+      const firstError = Object.values(
+        validation.error.flatten().fieldErrors
+      )[0]?.[0];
       return {
         error: firstError || "Validation failed",
       };
@@ -322,14 +328,20 @@ export async function updateWaterPointAction(
     const validation = updateWaterPointSchema.safeParse(data);
 
     if (!validation.success) {
-      const firstError = Object.values(validation.error.flatten().fieldErrors)[0]?.[0];
+      const firstError = Object.values(
+        validation.error.flatten().fieldErrors
+      )[0]?.[0];
       return {
         error: firstError || "Validation failed",
       };
     }
 
     // Update water point via API
-    const waterPoint = await updateWaterPoint(farmId, waterPointId, validation.data);
+    const waterPoint = await updateWaterPoint(
+      farmId,
+      waterPointId,
+      validation.data
+    );
 
     // Revalidate map page to show changes
     revalidatePath("/map");
@@ -405,7 +417,9 @@ export async function createGrazingEventAction(
     const validation = createGrazingEventSchema.safeParse(data);
 
     if (!validation.success) {
-      const firstError = Object.values(validation.error.flatten().fieldErrors)[0]?.[0];
+      const firstError = Object.values(
+        validation.error.flatten().fieldErrors
+      )[0]?.[0];
       return {
         error: firstError || "Validation failed",
       };
@@ -454,14 +468,20 @@ export async function updateGrazingEventAction(
     const validation = updateGrazingEventSchema.safeParse(data);
 
     if (!validation.success) {
-      const firstError = Object.values(validation.error.flatten().fieldErrors)[0]?.[0];
+      const firstError = Object.values(
+        validation.error.flatten().fieldErrors
+      )[0]?.[0];
       return {
         error: firstError || "Validation failed",
       };
     }
 
     // Update grazing event via API
-    const grazingEvent = await updateGrazingEvent(farmId, eventId, validation.data);
+    const grazingEvent = await updateGrazingEvent(
+      farmId,
+      eventId,
+      validation.data
+    );
 
     // Revalidate map page to show changes
     revalidatePath("/map");

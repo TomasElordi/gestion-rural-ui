@@ -11,7 +11,12 @@ import { useCallback } from "react";
 import type { Map as MaplibreMap } from "maplibre-gl";
 import type MapboxDraw from "@mapbox/mapbox-gl-draw";
 import type { PaddockFormData, WaterPointFormData } from "../components";
-import type { Paddock, WaterPoint, GeoJSONPolygon, GeoJSONPoint } from "../../domain/types";
+import type {
+  WaterPoint,
+  GeoJSONPolygon,
+  GeoJSONPoint,
+} from "../../domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 import type { MapMode } from "../types/map-internal-types";
 import {
   createPaddockDirectAction,
@@ -78,7 +83,12 @@ export function useMapActions({
     ) => {
       try {
         if (mode === "edit" && selectedPaddock) {
-          await updatePaddockHandler(farmId, selectedPaddock.id, data, geometry);
+          await updatePaddockHandler(
+            farmId,
+            selectedPaddock.id,
+            data,
+            geometry
+          );
         } else {
           await createPaddockHandler(farmId, data, geometry);
         }
@@ -87,7 +97,9 @@ export function useMapActions({
         cleanupDrawing(draw.current);
         callbacks.onSuccess();
       } catch (error) {
-        callbacks.onError(error instanceof Error ? error.message : "Error al guardar");
+        callbacks.onError(
+          error instanceof Error ? error.message : "Error al guardar"
+        );
       }
     },
     [farmId, callbacks, draw]
@@ -102,7 +114,12 @@ export function useMapActions({
     ) => {
       try {
         if (mode === "edit-water-point" && selectedWaterPoint) {
-          await updateWaterPointHandler(farmId, selectedWaterPoint.id, data, geometry);
+          await updateWaterPointHandler(
+            farmId,
+            selectedWaterPoint.id,
+            data,
+            geometry
+          );
         } else {
           await createWaterPointHandler(farmId, data, geometry);
         }
@@ -111,7 +128,9 @@ export function useMapActions({
         cleanupDrawing(draw.current);
         callbacks.onSuccess();
       } catch (error) {
-        callbacks.onError(error instanceof Error ? error.message : "Error al guardar");
+        callbacks.onError(
+          error instanceof Error ? error.message : "Error al guardar"
+        );
       }
     },
     [farmId, callbacks, draw]
@@ -124,7 +143,9 @@ export function useMapActions({
         await callbacks.refetch();
         callbacks.onSuccess();
       } catch (error) {
-        callbacks.onError(error instanceof Error ? error.message : "Error al eliminar");
+        callbacks.onError(
+          error instanceof Error ? error.message : "Error al eliminar"
+        );
       }
     },
     [farmId, callbacks]
@@ -137,7 +158,9 @@ export function useMapActions({
         await callbacks.refetch();
         callbacks.onSuccess();
       } catch (error) {
-        callbacks.onError(error instanceof Error ? error.message : "Error al eliminar");
+        callbacks.onError(
+          error instanceof Error ? error.message : "Error al eliminar"
+        );
       }
     },
     [farmId, callbacks]
@@ -196,7 +219,10 @@ async function updatePaddockHandler(
   console.log("✅ [updatePaddockHandler] Paddock updated successfully");
 }
 
-async function deletePaddockHandler(farmId: string, paddockId: string): Promise<void> {
+async function deletePaddockHandler(
+  farmId: string,
+  paddockId: string
+): Promise<void> {
   console.log("🗑️ [deletePaddockHandler] Deleting paddock:", paddockId);
 
   const result = await deletePaddockAction(farmId, paddockId);
@@ -238,7 +264,10 @@ async function updateWaterPointHandler(
   data: WaterPointFormData,
   geometry: GeoJSONPoint
 ): Promise<void> {
-  console.log("✏️ [updateWaterPointHandler] Updating water point:", waterPointId);
+  console.log(
+    "✏️ [updateWaterPointHandler] Updating water point:",
+    waterPointId
+  );
 
   const result = await updateWaterPointAction(farmId, waterPointId, {
     name: data.name,
@@ -253,8 +282,14 @@ async function updateWaterPointHandler(
   console.log("✅ [updateWaterPointHandler] Water point updated successfully");
 }
 
-async function deleteWaterPointHandler(farmId: string, waterPointId: string): Promise<void> {
-  console.log("🗑️ [deleteWaterPointHandler] Deleting water point:", waterPointId);
+async function deleteWaterPointHandler(
+  farmId: string,
+  waterPointId: string
+): Promise<void> {
+  console.log(
+    "🗑️ [deleteWaterPointHandler] Deleting water point:",
+    waterPointId
+  );
 
   const result = await deleteWaterPointAction(farmId, waterPointId);
 

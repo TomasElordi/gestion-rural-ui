@@ -7,7 +7,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { getActiveFarmId } from "@/shared/application/farm-helpers";
 import { PaddocksApiClient } from "../infrastructure/paddocks-api-client";
 import {
@@ -60,9 +59,7 @@ export async function getPaddocksAction(): Promise<PaddockListResult> {
     return {
       data: null,
       error:
-        error instanceof Error
-          ? error.message
-          : "Error al cargar los potreros",
+        error instanceof Error ? error.message : "Error al cargar los potreros",
     };
   }
 }
@@ -278,9 +275,7 @@ export async function deletePaddockAction(
     console.error("Error deleting paddock:", error);
     return {
       error:
-        error instanceof Error
-          ? error.message
-          : "Error al eliminar el potrero",
+        error instanceof Error ? error.message : "Error al eliminar el potrero",
     };
   }
 }

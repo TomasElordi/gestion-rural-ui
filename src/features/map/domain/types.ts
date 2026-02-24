@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { GrazingEvent } from "@/features/grazing-events";
+import { Paddock } from "@/features/paddocks";
 
 // ============================================================================
 // GEOJSON TYPES
@@ -30,27 +31,14 @@ export interface PrvInfo {
 }
 
 // ============================================================================
-// PADDOCK TYPES
-// ============================================================================
-
-export interface Paddock {
-  id: string;
-  name: string;
-  description: string | null;
-  farmId: string;
-  areaHa: number;
-  geometry: GeoJSONPolygon;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  prv: PrvInfo;
-}
-
-// ============================================================================
 // WATER POINT TYPES
 // ============================================================================
 
-export type WaterPointType = "tanque" | "molino" | "bebedero" | "aguada_natural";
+export type WaterPointType =
+  | "tanque"
+  | "molino"
+  | "bebedero"
+  | "aguada_natural";
 
 export interface WaterPoint {
   id: string;
@@ -162,7 +150,10 @@ export const geoJSONPolygonSchema = z.object({
           return first[0] === last[0] && first[1] === last[1];
         });
       },
-      { message: "Polygon rings must be closed (first point must equal last point)" }
+      {
+        message:
+          "Polygon rings must be closed (first point must equal last point)",
+      }
     )
     .refine(
       (rings) => {
@@ -174,7 +165,9 @@ export const geoJSONPolygonSchema = z.object({
           )
         );
       },
-      { message: "Coordinates must be valid (lng: -180 to 180, lat: -90 to 90)" }
+      {
+        message: "Coordinates must be valid (lng: -180 to 180, lat: -90 to 90)",
+      }
     ),
 });
 
@@ -227,14 +220,21 @@ export const geoJSONPointSchema = z.object({
     .tuple([z.number(), z.number()])
     .refine(
       ([lng, lat]) => lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90,
-      { message: "Coordinates must be valid (lng: -180 to 180, lat: -90 to 90)" }
+      {
+        message: "Coordinates must be valid (lng: -180 to 180, lat: -90 to 90)",
+      }
     ),
 });
 
 /**
  * Schema for water point type validation
  */
-export const waterPointTypeSchema = z.enum(["tanque", "molino", "bebedero", "aguada_natural"]);
+export const waterPointTypeSchema = z.enum([
+  "tanque",
+  "molino",
+  "bebedero",
+  "aguada_natural",
+]);
 
 /**
  * Schema for creating a new water point

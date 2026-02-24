@@ -6,7 +6,8 @@
  * Side panels for paddock and water point details
  */
 
-import type { Paddock, WaterPoint, HerdGroup } from "../../domain/types";
+import type { WaterPoint, HerdGroup } from "../../domain/types";
+import type { Paddock } from "@/features/paddocks";
 import type { GrazingEvent } from "@/features/grazing-events";
 import { PaddockDetailsPanel } from "./paddock-details-panel";
 import { WaterPointDetailsPanel } from "./water-point-details-panel";

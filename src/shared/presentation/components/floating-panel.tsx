@@ -71,7 +71,7 @@ export function FloatingPanel({
   return (
     <div
       className={cn(
-        "absolute top-4 z-10 w-96 max-h-[calc(100vh-2rem)]",
+        "absolute top-4 z-10 w-96 max-h-[calc(100vh-7rem)]",
         "bg-white rounded-xl shadow-xl border border-slate-100",
         "flex flex-col overflow-hidden",
         "animate-in slide-in-from-right duration-200",
@@ -98,9 +98,7 @@ export function FloatingPanel({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-6">
-        {children}
-      </div>
+      <div className="flex-1 overflow-auto p-6">{children}</div>
     </div>
   );
 }

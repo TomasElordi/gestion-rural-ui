@@ -4,7 +4,25 @@
 // Defines the core domain types, Zod schemas, and validation logic for the
 // Paddocks (Potreros) feature. Follows Clean Architecture principles.
 
+import { GeoJSONPolygon } from "@/features/map/domain/types";
 import { z } from "zod";
+
+// ============================================================================
+// PADDOCK TYPES
+// ============================================================================
+
+export interface Paddock {
+  id: string;
+  name: string;
+  description: string | null;
+  farmId: string;
+  areaHa: number;
+  geometry: GeoJSONPolygon;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  prv: PrvInfo;
+}
 
 // ============================================================================
 // GEOJSON TYPES
@@ -113,7 +131,6 @@ export const paddockSchema = z.object({
 
 export type CreatePaddockDto = z.infer<typeof createPaddockSchema>;
 export type UpdatePaddockDto = z.infer<typeof updatePaddockSchema>;
-export type Paddock = z.infer<typeof paddockSchema>;
 
 // ============================================================================
 // HELPER TYPES

@@ -16,7 +16,7 @@ export interface DetailItem {
 
 export interface DetailGridProps {
   items: DetailItem[];
-  columns?: 2 | 3 | 4;
+  columns?: 1 | 2 | 3 | 4;
   className?: string;
 }
 
@@ -59,7 +59,9 @@ const COLUMN_CONFIG = {
  */
 export function DetailGrid({ items, columns = 2, className }: DetailGridProps) {
   return (
-    <div className={cn("grid gap-3 text-sm", COLUMN_CONFIG[columns], className)}>
+    <div
+      className={cn("grid gap-3 text-sm", COLUMN_CONFIG[columns], className)}
+    >
       {items.map((item, index) => (
         <div key={index} className={item.className}>
           <p className="text-slate-500 text-xs mb-1">{item.label}</p>

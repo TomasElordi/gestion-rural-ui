@@ -15,7 +15,7 @@ import { cn } from "@/shared/utils/cn";
 const TABLE_CONFIG = {
   headerHeight: "h-12",
   rowHeight: "h-14",
-  borderColor: "border-border",
+  borderColor: "border-slate-100",
   headerBg: "bg-gray-50",
   rowHoverBg: "hover:bg-gray-50",
   cellPadding: "px-6",
@@ -97,7 +97,7 @@ export function CrudTable<T extends { id: string }>({
   }
 
   return (
-    <div className="overflow-x-auto border border-border rounded-lg">
+    <div className="overflow-x-auto border border-slate-100 rounded-lg">
       <table className="w-full">
         {/* Header */}
         <thead>
@@ -132,7 +132,12 @@ export function CrudTable<T extends { id: string }>({
               ))}
               {actions && actions.length > 0 && (
                 <td className={cn(cellClasses, "text-right")}>
-                  <div className={cn("flex justify-end", TABLE_CONFIG.actionSpacing)}>
+                  <div
+                    className={cn(
+                      "flex justify-end",
+                      TABLE_CONFIG.actionSpacing
+                    )}
+                  >
                     {actions.map((action, index) => (
                       <Button
                         key={index}

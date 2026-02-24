@@ -15,9 +15,13 @@ import {
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { Plus } from "lucide-react";
-import type { Paddock, HerdGroup } from "../../domain/types";
+import type { HerdGroup } from "../../domain/types";
+import type { Paddock } from "@/features/paddocks/domain/types";
 import type { GrazingEvent } from "@/features/grazing-events";
-import { getPrvStateLabel, getPrvStateColor } from "@/features/paddocks/domain/types";
+import {
+  getPrvStateLabel,
+  getPrvStateColor,
+} from "@/features/paddocks/domain/types";
 
 // ============================================================================
 // TYPES
@@ -40,7 +44,10 @@ interface PaddockDetailsPanelProps {
  * Herd Group Card Component
  * Displays herd group information with grazing stats
  */
-function HerdGroupCard({ herdGroup, grazingEvent }: {
+function HerdGroupCard({
+  herdGroup,
+  grazingEvent,
+}: {
   herdGroup: HerdGroup;
   grazingEvent?: GrazingEvent;
 }) {
@@ -58,8 +65,9 @@ function HerdGroupCard({ herdGroup, grazingEvent }: {
         <div className="flex-1">
           <h4 className="font-semibold text-slate-900">{herdGroup.name}</h4>
           <p className="text-xs text-slate-500 mt-1">
-            {herdGroup.animalCount} {herdGroup.animalCount === 1 ? "animal" : "animales"} •{" "}
-            {herdGroup.totalUgm.toFixed(1)} UGM
+            {herdGroup.headCount}{" "}
+            {herdGroup.headCount === 1 ? "animal" : "animales"} •{" "}
+            {herdGroup.ugm.toFixed(1)} UGM
           </p>
         </div>
         {grazingEvent && (
@@ -68,29 +76,6 @@ function HerdGroupCard({ herdGroup, grazingEvent }: {
           </Badge>
         )}
       </div>
-
-      {/* Stats Grid */}
-      <DetailGrid
-        columns={4}
-        items={[
-          {
-            label: "Vacas",
-            value: herdGroup.animalCountPerCategory?.["Vaca"] || 0,
-          },
-          {
-            label: "Terneros",
-            value: herdGroup.animalCountPerCategory?.["Ternero"] || 0,
-          },
-          {
-            label: "Novillos",
-            value: herdGroup.animalCountPerCategory?.["Novillo"] || 0,
-          },
-          {
-            label: "Otros",
-            value: herdGroup.animalCountPerCategory?.["Otro"] || 0,
-          },
-        ]}
-      />
 
       {/* Notes */}
       {herdGroup.notes && (
@@ -158,49 +143,6 @@ export function PaddockDetailsPanel({
           unit="ha"
           variant="primary"
         />
-
-        {/* PRV State Section */}
-        <div className="bg-slate-50 rounded-lg p-4 border border-slate-100">
-          <SectionHeader title="Estado PRV" />
-
-          <div className="space-y-3">
-            {/* PRV State Badge */}
-            <div className="flex items-center gap-2">
-              <Badge variant={getPrvStateColor(paddock.prv.state)} className="text-sm">
-                {getPrvStateLabel(paddock.prv.state)}
-              </Badge>
-            </div>
-
-            {/* PRV Details */}
-            <DetailGrid
-              columns={2}
-              items={[
-                paddock.prv.lastGrazedAt && {
-                  label: "Último Pastoreo",
-                  value: format(new Date(paddock.prv.lastGrazedAt), "dd/MM/yyyy", {
-                    locale: es,
-                  }),
-                },
-                paddock.prv.restDays !== null && {
-                  label: "Días de Descanso",
-                  value: `${paddock.prv.restDays} días`,
-                },
-                paddock.prv.currentUgmPerHa !== null && {
-                  label: "Carga Actual",
-                  value: `${paddock.prv.currentUgmPerHa.toFixed(2)} UGM/ha`,
-                },
-              ].filter(Boolean) as any}
-            />
-
-            {/* No history message */}
-            {paddock.prv.state === "NO_HISTORY" && (
-              <p className="text-sm text-slate-500 italic">
-                Este potrero aún no tiene historial de pastoreo
-              </p>
-            )}
-          </div>
-        </div>
-
         {/* Register Movement Button */}
         {onRegisterMovement && (
           <Button
@@ -211,40 +153,63 @@ export function PaddockDetailsPanel({
             Registrar Movimiento
           </Button>
         )}
-
-        {/* Details Section */}
+        {/* PRV State Section */}
         <div>
-          <SectionHeader title="Información General" />
-          <DetailGrid
-            columns={2}
-            items={[
-              {
-                label: "Estado",
-                value: paddock.isActive ? "Activo" : "Inactivo",
-                className: paddock.isActive ? "text-primary" : undefined,
-              },
-              {
-                label: "Creado",
-                value: new Date(paddock.createdAt).toLocaleDateString("es-AR", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                }),
-              },
-              {
-                label: "Actualizado",
-                value: new Date(paddock.updatedAt).toLocaleDateString("es-AR", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                }),
-              },
-            ]}
-          />
+          <SectionHeader title="Estado PRV" />
+
+          <div className="bg-slate-50 rounded-lg p-4 border border-slate-100">
+            {/* PRV State Badge */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-3">
+                {/* PRV Details */}
+                <DetailGrid
+                  columns={1}
+                  items={
+                    [
+                      paddock.prv.lastGrazedAt && {
+                        label: "Último Pastoreo",
+                        value: format(
+                          new Date(paddock.prv.lastGrazedAt),
+                          "dd/MM/yyyy",
+                          {
+                            locale: es,
+                          }
+                        ),
+                      },
+                      paddock.prv.restDays !== null && {
+                        label: "Días de Descanso",
+                        value: `${paddock.prv.restDays} días`,
+                      },
+                      paddock.prv.currentUgmPerHa !== null && {
+                        label: "Carga Actual",
+                        value: `${paddock.prv.currentUgmPerHa.toFixed(
+                          2
+                        )} UGM/ha`,
+                      },
+                    ].filter(Boolean) as any
+                  }
+                />
+
+                {/* No history message */}
+                {paddock.prv.state === "NO_HISTORY" && (
+                  <p className="text-sm text-slate-500 italic">
+                    Este potrero aún no tiene historial de pastoreo
+                  </p>
+                )}
+              </div>
+              <div className="flex items-start justify-end">
+                <Badge
+                  variant={getPrvStateColor(paddock.prv.state)}
+                  className="text-sm"
+                >
+                  {getPrvStateLabel(paddock.prv.state)}
+                </Badge>
+              </div>
+            </div>
+          </div>
         </div>
-
         {/* Active Herd Groups Section */}
-        <div>
+        <div className="">
           <SectionHeader title="Ganado Pastoreando" />
           {hasActiveHerds ? (
             <div className="space-y-3">

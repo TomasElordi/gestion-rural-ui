@@ -13,6 +13,7 @@ import { PaddockDetailsPanel } from "./paddock-details-panel";
 import { DeleteConfirmationModal } from "./delete-confirmation-modal";
 import { useModalState } from "../hooks/use-modal-state";
 import { usePaddockActions } from "../hooks/use-paddock-actions";
+import type { PaddockForageBalance } from "@/features/forage";
 import type { Paddock } from "../../domain/types";
 
 // ============================================================================
@@ -29,6 +30,8 @@ const PAGE_CONFIG = {
 
 interface PaddocksClientProps {
   initialPaddocks: Paddock[];
+  /** Balance forrajero por id de potrero (vacío si no se pudo cargar). */
+  forageByPaddock: Record<string, PaddockForageBalance>;
 }
 
 // ============================================================================
@@ -38,7 +41,7 @@ interface PaddocksClientProps {
 /**
  * Client component orchestrating the paddocks page
  */
-export function PaddocksClient({ initialPaddocks }: PaddocksClientProps) {
+export function PaddocksClient({ initialPaddocks, forageByPaddock }: PaddocksClientProps) {
   // Modal state management
   const {
     type,
@@ -73,6 +76,7 @@ export function PaddocksClient({ initialPaddocks }: PaddocksClientProps) {
       {/* Paddocks Table */}
       <PaddocksTable
         paddocks={initialPaddocks}
+        forageByPaddock={forageByPaddock}
         onView={openViewModal}
         onEdit={openEditModal}
         onDelete={openDeleteModal}
@@ -91,6 +95,7 @@ export function PaddocksClient({ initialPaddocks }: PaddocksClientProps) {
         isOpen={type === "view"}
         onClose={closeModal}
         paddock={paddock}
+        forage={paddock ? forageByPaddock[paddock.id] : undefined}
         onEdit={handleEditFromDetails}
       />
 

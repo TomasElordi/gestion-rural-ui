@@ -13,6 +13,7 @@ import {
   PaddockStateChartSkeleton,
 } from "../components";
 import { WeatherCardServer, WeatherCardSkeleton } from "@/features/rainfall";
+import { ForageCardServer, ForageCardSkeleton } from "@/features/forage";
 
 // ============================================================================
 // TYPES
@@ -82,6 +83,13 @@ export async function DashboardPage({ searchParams }: DashboardPageProps) {
       <Suspense fallback={<StatsCardsSkeleton />}>
         <StatsCardsServer from={dateRange.from} to={dateRange.to} />
       </Suspense>
+
+      {/* Balance forrajero: qué potreros hay que mover */}
+      <div className="mt-8">
+        <Suspense fallback={<ForageCardSkeleton />}>
+          <ForageCardServer />
+        </Suspense>
+      </div>
 
       {/* Clima del campo (Open-Meteo) */}
       <div className="mt-8">

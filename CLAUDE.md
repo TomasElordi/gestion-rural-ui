@@ -131,7 +131,8 @@ src/
 │   ├── map/              # 🗺️ Interactive mapping → [docs](src/features/map/CLAUDE.md)
 │   ├── farms/            # 🌾 Farm management
 │   ├── herd-groups/      # 🐄 Livestock herds
-│   └── grazing-events/   # 📅 Grazing tracking
+│   ├── grazing-events/   # 📅 Grazing tracking
+│   └── forage/           # 🌱 Balance forrajero (pasto) → [docs](src/features/forage/CLAUDE.md)
 │
 ├── shared/               # 🔧 Horizontal shared code → [docs](src/shared/CLAUDE.md)
 │   ├── config/           # Configuration
@@ -206,6 +207,7 @@ Each feature has detailed documentation in its own CLAUDE.md file:
 | **Farms**          | Multi-farm management, farm selector           | _In code_                                             |
 | **Herd Groups**    | Livestock herd tracking                        | _TBD_                                                 |
 | **Grazing Events** | Grazing event management                       | _TBD_                                                 |
+| **Forage (Pasto)** | Pasture measurements, days left, when to move  | [📖 Read Docs](src/features/forage/CLAUDE.md)         |
 
 ### Shared Modules
 
@@ -673,7 +675,8 @@ and `grazing-events`. Source of truth: the NestJS controllers in
 | Water points   | `GET/POST /farms/:farmId/water-points` · `GET/PATCH/DELETE /farms/:farmId/water-points/:id`    |
 | Herd groups    | `GET/POST /farms/:farmId/herd-groups` · `GET/PATCH/DELETE /farms/:farmId/herd-groups/:id`      |
 | Grazing events | `GET/POST /farms/:farmId/grazing-events` · `GET/PATCH/DELETE /farms/:farmId/grazing-events/:id` · `POST .../:id/activate` · `POST .../:id/finish` |
-| Insights       | `GET /farms/:farmId/insights/{rest-days,occupancy,stocking-rate,timeline,active-alerts}`      |
+| Insights       | `GET /farms/:farmId/insights/{rest-days,occupancy,stocking-rate,timeline,active-alerts,forage-balance}` |
+| Pasture        | `GET/POST /farms/:farmId/pasture-measurements` · `POST .../batch` · `PATCH/DELETE .../:id` · `GET/PATCH /farms/:farmId/forage-settings` |
 
 For detailed contracts, see feature-specific documentation.
 

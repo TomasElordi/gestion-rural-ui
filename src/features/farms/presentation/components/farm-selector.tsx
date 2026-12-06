@@ -4,12 +4,12 @@
 // IMPORTS
 // ============================================================================
 
-import { useState, useEffect, useTransition } from "react";
+import { useTransition } from "react";
+import { useIsClient } from "@/shared/hooks/use-is-client";
 import {
   MapPin,
   ChevronDown,
   Check,
-  ChevronsDownUp,
   ChevronsUpDown,
 } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
@@ -66,13 +66,9 @@ export function FarmSelector({
   activeFarmId,
   onFarmChange,
 }: FarmSelectorProps) {
-  const [isMounted, setIsMounted] = useState(false);
-  const [isPending, startTransition] = useTransition();
-
   // Only render on client to prevent hydration mismatches with Radix UI IDs
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const isMounted = useIsClient();
+  const [isPending, startTransition] = useTransition();
 
   // Handle farm selection
   const handleSelectFarm = (farmId: string) => {

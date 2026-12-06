@@ -179,7 +179,7 @@ function EmptyState() {
  * - ÓPTIMO: occupancyDays < 2.5 (success)
  * - DESCANSO INSUFICIENTE: restDays < minRestDays (info)
  *
- * @param alerts - Array of critical alerts from useCriticalAlerts hook
+ * @param alerts - Array of critical alerts (see getCriticalAlerts)
  */
 export function CriticalAlertsTable({ alerts }: { alerts: CriticalAlert[] }) {
   const hasAlerts = alerts.length > 0;

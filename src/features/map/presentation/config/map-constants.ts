@@ -1,3 +1,5 @@
+import type { ExpressionSpecification } from "maplibre-gl";
+
 // ============================================================================
 // MAP CONSTANTS
 // ============================================================================
@@ -96,7 +98,7 @@ export const PADDOCK_PAINT = {
     "NO_HISTORY",
     PRV_STATE_COLORS.NO_HISTORY,
     PRV_STATE_COLORS.READY, // fallback
-  ] as any,
+  ] as ExpressionSpecification,
   "fill-opacity": 0.3,
 };
 
@@ -120,7 +122,7 @@ export const PADDOCK_OUTLINE_PAINT = {
     "NO_HISTORY",
     PRV_STATE_COLORS.NO_HISTORY,
     PRV_STATE_COLORS.READY, // fallback
-  ] as any,
+  ] as ExpressionSpecification,
   "line-width": 2,
 };
 

@@ -54,7 +54,11 @@ export function PaddockEditorPage({ mode, paddockId }: PaddockEditorPageProps) {
   const [paddock, setPaddock] = useState<Paddock | null>(null);
   const [geometry, setGeometry] = useState<GeoJSONGeometry | null>(null);
   const [areaHa, setAreaHa] = useState<number>(0);
-  const [isLoadingPaddock, setIsLoadingPaddock] = useState(mode === "edit");
+  // Id of the last paddock whose load finished; while it differs from the
+  // requested paddockId we are loading (derived, no setState in effect)
+  const [loadedPaddockId, setLoadedPaddockId] = useState<string | null>(null);
+  const isLoadingPaddock =
+    mode === "edit" && !!paddockId && loadedPaddockId !== paddockId;
 
   // Create action binding
   const [createState, createFormAction] = useActionState(
@@ -77,7 +81,6 @@ export function PaddockEditorPage({ mode, paddockId }: PaddockEditorPageProps) {
   // Load paddock data in edit mode
   useEffect(() => {
     if (mode === "edit" && paddockId) {
-      setIsLoadingPaddock(true);
       getPaddockByIdAction(paddockId)
         .then((result) => {
           if (result.data) {
@@ -89,7 +92,7 @@ export function PaddockEditorPage({ mode, paddockId }: PaddockEditorPageProps) {
           }
         })
         .finally(() => {
-          setIsLoadingPaddock(false);
+          setLoadedPaddockId(paddockId);
         });
     }
   }, [mode, paddockId]);

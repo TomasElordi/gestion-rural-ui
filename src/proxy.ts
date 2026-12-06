@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import type { Session } from "next-auth";
 import { auth } from "@/features/authentication";
 import {
   ACTIVE_FARM_COOKIE_NAME,
@@ -8,8 +9,8 @@ import {
 import { fetchDefaultFarmId } from "@/shared/infrastructure/http/default-farm";
 
 export default auth(async function middleware(req: NextRequest) {
-  // @ts-ignore - auth agrega la propiedad auth a req
-  const session = req.auth;
+  // auth() agrega la propiedad auth a req
+  const session = (req as NextRequest & { auth: Session | null }).auth;
   const pathname = req.nextUrl.pathname;
   const isLoginPage = pathname === "/login";
   const isOnboardingPage = pathname === "/onboarding";

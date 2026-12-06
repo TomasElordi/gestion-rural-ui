@@ -108,7 +108,7 @@ export async function geocodeSearch(
       );
     }
 
-    const data = await response.json();
+    const data: MapTilerResponse = await response.json();
 
     // Transform MapTiler response to our domain model
     return transformMapTilerResponse(data);
@@ -167,14 +167,31 @@ export interface GeocodingSearchOptions {
 // ============================================================================
 
 /**
+ * Raw feature shape returned by the MapTiler Geocoding API (only the fields we use)
+ */
+interface MapTilerFeature {
+  id?: string;
+  place_name?: string;
+  text?: string;
+  center?: [number, number];
+  bbox?: [number, number, number, number];
+  place_type?: string[];
+  relevance?: number;
+}
+
+interface MapTilerResponse {
+  features?: MapTilerFeature[];
+}
+
+/**
  * Transforms MapTiler API response to our domain model
  */
-function transformMapTilerResponse(data: any): GeocodingResult[] {
+function transformMapTilerResponse(data: MapTilerResponse): GeocodingResult[] {
   if (!data.features || !Array.isArray(data.features)) {
     return [];
   }
 
-  return data.features.map((feature: any): GeocodingResult => {
+  return data.features.map((feature): GeocodingResult => {
     return {
       id: feature.id || String(Math.random()),
       placeName: feature.place_name || feature.text || "Unknown location",

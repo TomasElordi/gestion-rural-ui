@@ -411,13 +411,16 @@ export function MapView({ farmId }: MapViewProps) {
   // SEARCH & GEOLOCATION HANDLERS
   // ============================================================================
 
+  // Alias with a *Ref name so the React Compiler treats it as a ref
+  const mapRef = map;
+
   const handleSearchResultSelect = useCallback(
     (result: GeocodingResult) => {
-      if (!map.current) return;
+      if (!mapRef.current) return;
 
       if (result.bbox) {
         // Fit to bounding box with padding
-        map.current.fitBounds(
+        mapRef.current.fitBounds(
           [
             [result.bbox[0], result.bbox[1]], // Southwest
             [result.bbox[2], result.bbox[3]], // Northeast
@@ -426,27 +429,27 @@ export function MapView({ farmId }: MapViewProps) {
         );
       } else {
         // Fly to center point
-        map.current.flyTo({
+        mapRef.current.flyTo({
           center: result.center,
           zoom: 14,
           duration: 1500,
         });
       }
     },
-    [map]
+    [mapRef]
   );
 
   const handleGeolocationFound = useCallback(
     (coordinates: [number, number]) => {
-      if (!map.current) return;
+      if (!mapRef.current) return;
 
-      map.current.flyTo({
+      mapRef.current.flyTo({
         center: coordinates,
         zoom: 15,
         duration: 1500,
       });
     },
-    [map]
+    [mapRef]
   );
 
   // ============================================================================

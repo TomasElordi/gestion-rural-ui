@@ -10,7 +10,6 @@
 export { IconButton } from "./icon-button";
 export type { IconButtonProps } from "./icon-button";
 
-export { UserInfo } from "./user-info";
 export { OrgContextGate } from "./org-context-gate";
 export { Providers } from "./providers";
 

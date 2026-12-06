@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -86,14 +86,21 @@ export function PaddockFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Update form fields when initialData changes (e.g., when switching from create to edit mode)
-  useEffect(() => {
+  // Reset form fields when the modal opens or initialData changes
+  // (e.g., when switching from create to edit mode). Adjusting state during
+  // render avoids the extra render pass of a setState-in-effect.
+  const resetKey = open
+    ? `${initialData?.name ?? ""}\u0000${initialData?.description ?? ""}`
+    : null;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
     if (open) {
       setName(initialData?.name || "");
       setDescription(initialData?.description || "");
       setError(null);
     }
-  }, [open, initialData?.name, initialData?.description]);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

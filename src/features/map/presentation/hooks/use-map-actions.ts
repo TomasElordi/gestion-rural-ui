@@ -15,6 +15,8 @@ import type {
   WaterPoint,
   GeoJSONPolygon,
   GeoJSONPoint,
+  CreatePaddockInput,
+  UpdatePaddockInput,
 } from "../../domain/types";
 import type { Paddock } from "@/features/paddocks/domain/types";
 import type { MapMode } from "../types/map-internal-types";
@@ -186,7 +188,7 @@ async function createPaddockHandler(
   const result = await createPaddockDirectAction(farmId, {
     name: data.name,
     description: data.description || null,
-    geometry: geometry as any,
+    geometry: geometry as CreatePaddockInput["geometry"],
   });
 
   if (result.error) {
@@ -203,7 +205,7 @@ async function updatePaddockHandler(
   const result = await updatePaddockAction(farmId, paddockId, {
     name: data.name,
     description: data.description || null,
-    geometry: geometry as any,
+    geometry: geometry as UpdatePaddockInput["geometry"],
   });
 
   if (result.error) {

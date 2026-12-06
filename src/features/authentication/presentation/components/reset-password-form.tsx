@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useActionState, useEffect } from "react"
+import { useState, useActionState } from "react"
 import { useSearchParams } from "next/navigation"
 import { cn } from "@/shared/utils/cn"
 import { THEME_CLASSES } from "@/shared/utils/theme"
@@ -165,16 +165,10 @@ export function ResetPasswordForm({ className }: ResetPasswordFormProps) {
   const [formState, formAction] = useActionState(resetPasswordAction, null)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [tokenError, setTokenError] = useState<string | null>(null)
-
   // Validate token exists
-  useEffect(() => {
-    if (!token) {
-      setTokenError(
-        "Token inválido o expirado. Por favor solicita un nuevo enlace de recuperación."
-      )
-    }
-  }, [token])
+  const tokenError = token
+    ? null
+    : "Token inválido o expirado. Por favor solicita un nuevo enlace de recuperación."
 
   return (
     <div className={cn("w-full max-w-md space-y-8", className)}>

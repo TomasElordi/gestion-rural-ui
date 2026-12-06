@@ -149,7 +149,7 @@ src/
 │   ├── layout.tsx        # Root layout
 │   └── globals.css       # Global styles
 │
-└── middleware.ts         # Route protection
+└── proxy.ts              # Route protection (Next 16 "proxy", ex-middleware)
 ```
 
 ### Feature Structure Pattern
@@ -466,7 +466,7 @@ const { organizationId } = useOrgStore();
 1. Create feature page component
 2. Create app route: `app/(authenticated)/my-route/page.tsx`
 3. Add to sidebar navigation
-4. Route is automatically protected by middleware
+4. Route is automatically protected by `src/proxy.ts`
 
 ### Use Theme System
 
@@ -603,7 +603,7 @@ Before committing:
 | File                         | Purpose                    |
 | ---------------------------- | -------------------------- |
 | `next-auth.d.ts`             | NextAuth type augmentation |
-| `src/middleware.ts`          | Route protection           |
+| `src/proxy.ts`               | Route protection           |
 | `src/app/layout.tsx`         | Root layout, providers     |
 | `src/shared/config/theme.ts` | Theme constants            |
 | `src/app/globals.css`        | CSS variables              |
@@ -657,19 +657,23 @@ The frontend expects specific response formats from the NestJS backend.
 }
 ```
 
-### Dashboard Endpoints
+### Resource Endpoints
 
-- `GET /organizations/:orgId/dashboard/stats` - Dashboard statistics
-- `GET /organizations/:orgId/insights/critical-alerts` - Critical alerts
-- `GET /organizations/:orgId/insights/paddock-state-distribution` - State distribution
+All resources are scoped by farm (`/farms/:farmId/...`), not by organization.
+There are no `/dashboard/*` endpoints: the dashboard is built from `insights`
+and `grazing-events`. Source of truth: the NestJS controllers in
+`gestion-rural-api/src/modules/*/presentation/*.controller.ts`.
 
-### Map Endpoints
-
-- `GET /organizations/:orgId/paddocks` - List paddocks
-- `POST /organizations/:orgId/paddocks` - Create paddock
-- `PUT /organizations/:orgId/paddocks/:id` - Update paddock
-- `DELETE /organizations/:orgId/paddocks/:id` - Delete paddock
-- Similar endpoints for water points
+| Area           | Endpoints                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| Auth           | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/logout` · `GET /auth/me` |
+| Organizations  | `GET /organizations/me`                                                                       |
+| Farms          | `GET/POST /farms` · `GET/PATCH /farms/:id` · `GET /farms/:id/map-layers`                       |
+| Paddocks       | `GET/POST /farms/:farmId/paddocks` · `GET/PATCH/DELETE /farms/:farmId/paddocks/:id`            |
+| Water points   | `GET/POST /farms/:farmId/water-points` · `GET/PATCH/DELETE /farms/:farmId/water-points/:id`    |
+| Herd groups    | `GET/POST /farms/:farmId/herd-groups` · `GET/PATCH/DELETE /farms/:farmId/herd-groups/:id`      |
+| Grazing events | `GET/POST /farms/:farmId/grazing-events` · `GET/PATCH/DELETE /farms/:farmId/grazing-events/:id` · `POST .../:id/activate` · `POST .../:id/finish` |
+| Insights       | `GET /farms/:farmId/insights/{rest-days,occupancy,stocking-rate,timeline,active-alerts}`      |
 
 For detailed contracts, see feature-specific documentation.
 

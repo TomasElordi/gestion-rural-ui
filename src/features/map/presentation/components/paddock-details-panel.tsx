@@ -9,6 +9,7 @@ import { Badge } from "@/shared/presentation/components/ui/badge";
 import {
   FloatingPanel,
   DetailGrid,
+  type DetailItem,
   StatCard,
   SectionHeader,
 } from "@/shared/presentation/components";
@@ -186,7 +187,7 @@ export function PaddockDetailsPanel({
                           2
                         )} UGM/ha`,
                       },
-                    ].filter(Boolean) as any
+                    ].filter(Boolean) as DetailItem[]
                   }
                 />
 

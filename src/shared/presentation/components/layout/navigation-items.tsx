@@ -7,6 +7,7 @@ import {
   PawPrint,
   BarChart3,
   CloudRain,
+  Sprout,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/shared/utils/cn";
@@ -54,6 +55,12 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
     href: "/lluvias",
   },
   {
+    id: "forage",
+    label: "Pasto",
+    icon: Sprout,
+    href: "/pasto",
+  },
+  {
     id: "reports",
     label: "Reportes",
     icon: BarChart3,
@@ -80,6 +87,7 @@ function getActiveSidebarItem(pathname: string): string {
   if (pathname.startsWith("/paddocks")) return "paddocks";
   if (pathname.startsWith("/herd-groups")) return "lots";
   if (pathname.startsWith("/lluvias")) return "rainfall";
+  if (pathname.startsWith("/pasto")) return "forage";
   if (pathname.startsWith("/reportes")) return "reports";
   if (pathname.startsWith("/alerts")) return "dashboard"; // Alerts are part of dashboard
   return "dashboard"; // Default

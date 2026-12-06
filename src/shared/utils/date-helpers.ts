@@ -81,3 +81,23 @@ function formatDateToISO(date: Date): string {
 
   return `${year}-${month}-${day}`;
 }
+
+// ============================================================================
+// CALENDAR DAYS (YYYY-MM-DD)
+// ============================================================================
+
+/** "2026-12-05" → "05/12/2026" */
+export function formatDay(date: string): string {
+  const [y, m, d] = date.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+/** Hoy en Argentina, YYYY-MM-DD (valor por defecto de los formularios). */
+export function todayInArgentina(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}

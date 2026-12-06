@@ -5,6 +5,11 @@
 
 "use client";
 
+import {
+  ForageActionCell,
+  PaddockPastureCell,
+  type PaddockForageBalance,
+} from "@/features/forage";
 import { CrudTable } from "@/shared/presentation/components/crud";
 import type { CrudTableColumn, CrudTableAction } from "@/shared/presentation/components/crud";
 import { Badge } from "@/shared/presentation/components/ui/badge";
@@ -17,6 +22,7 @@ import { getPrvStateLabel, getPrvStateColor } from "../../domain/types";
 
 interface PaddocksTableProps {
   paddocks: Paddock[];
+  forageByPaddock: Record<string, PaddockForageBalance>;
   onView: (paddock: Paddock) => void;
   onEdit: (paddock: Paddock) => void;
   onDelete: (paddock: Paddock) => void;
@@ -26,7 +32,7 @@ interface PaddocksTableProps {
 // TABLE CONFIGURATION
 // ============================================================================
 
-const columns: CrudTableColumn<Paddock>[] = [
+const baseColumns: CrudTableColumn<Paddock>[] = [
   {
     header: "Nombre",
     key: "name",
@@ -70,6 +76,32 @@ const columns: CrudTableColumn<Paddock>[] = [
   },
 ];
 
+/** Columnas de pasto: dependen del balance forrajero del campo. */
+function forageColumns(
+  forageByPaddock: Record<string, PaddockForageBalance>
+): CrudTableColumn<Paddock>[] {
+  return [
+    {
+      header: "Pasto (kg MS/ha)",
+      key: "pasture",
+      className: "text-right",
+      render: (paddock) => {
+        const forage = forageByPaddock[paddock.id];
+        return forage ? (
+          <PaddockPastureCell paddock={forage} />
+        ) : (
+          <span className="text-foreground-secondary">—</span>
+        );
+      },
+    },
+    {
+      header: "Pasto: acción",
+      key: "forageAction",
+      render: (paddock) => <ForageActionCell paddock={forageByPaddock[paddock.id]} />,
+    },
+  ];
+}
+
 // ============================================================================
 // COMPONENT
 // ============================================================================
@@ -79,11 +111,18 @@ const columns: CrudTableColumn<Paddock>[] = [
  */
 export function PaddocksTable({
   paddocks,
+  forageByPaddock,
   onView,
   onEdit,
   onDelete,
 }: PaddocksTableProps) {
   const actions: CrudTableAction<Paddock>[] = [
+    {
+      label: "Ver",
+      variant: "ghost",
+      onClick: onView,
+      title: "Ver detalle y cargar pasto",
+    },
     {
       label: "Editar",
       variant: "outline",
@@ -100,7 +139,7 @@ export function PaddocksTable({
 
   return (
     <CrudTable
-      columns={columns}
+      columns={[...baseColumns, ...forageColumns(forageByPaddock)]}
       data={paddocks}
       actions={actions}
       emptyMessage="No hay potreros registrados. Crea tu primer potrero usando el botón 'Crear Potrero'"

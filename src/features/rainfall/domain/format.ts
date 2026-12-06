@@ -1,13 +1,10 @@
 // Helpers de formato para lluvias y clima (puros, sin dependencias de UI).
 
+export { formatDay, todayInArgentina } from "@/shared/utils/date-helpers";
+
 const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
-/** "2026-12-05" → "05/12/2026" */
-export function formatDay(date: string): string {
-  const [y, m, d] = date.split("-");
-  return `${d}/${m}/${y}`;
-}
 
 /** "2026-12-05" → "Sáb 5" */
 export function formatWeekday(date: string): string {
@@ -25,15 +22,6 @@ export function formatMm(mm: number | null | undefined): string {
   return `${mm.toLocaleString("es-AR", { maximumFractionDigits: 1 })} mm`;
 }
 
-/** Hoy en Argentina, YYYY-MM-DD (para el valor por defecto del formulario). */
-export function todayInArgentina(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Argentina/Buenos_Aires",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
-}
 
 export function daysSinceLabel(days: number | null): string {
   if (days === null) return "Sin lluvias cargadas";

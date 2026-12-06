@@ -13,6 +13,7 @@ import {
 } from "@/shared/presentation/components/ui/dialog";
 import { Badge } from "@/shared/presentation/components/ui/badge";
 import { Button } from "@/shared/presentation/components/ui/button";
+import { PaddockForageSection, type PaddockForageBalance } from "@/features/forage";
 import { PaddockMapEditor } from "./paddock-map-editor";
 import { Pencil, X } from "lucide-react";
 import { format } from "date-fns";
@@ -28,6 +29,8 @@ interface PaddockDetailsPanelProps {
   isOpen: boolean;
   onClose: () => void;
   paddock: Paddock | null;
+  /** Balance forrajero del potrero, si se pudo cargar. */
+  forage?: PaddockForageBalance;
   onEdit?: (paddock: Paddock) => void;
 }
 
@@ -42,6 +45,7 @@ export function PaddockDetailsPanel({
   isOpen,
   onClose,
   paddock,
+  forage,
   onEdit,
 }: PaddockDetailsPanelProps) {
   if (!paddock) return null;
@@ -153,6 +157,9 @@ export function PaddockDetailsPanel({
               )}
             </div>
           </div>
+
+          {/* Pasto (balance forrajero) */}
+          <PaddockForageSection paddockId={paddock.id} forage={forage} />
 
           {/* Description */}
           <div>

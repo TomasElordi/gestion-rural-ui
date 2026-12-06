@@ -4,6 +4,7 @@
 // Main page component for the paddocks feature
 // Fetches initial data server-side and renders client component
 
+import { getForageBalance, type PaddockForageBalance } from "@/features/forage";
 import { getActiveFarmId } from "@/shared/application/farm-helpers";
 import { getPaddocksAction } from "../../application/actions";
 import { PaddocksClient } from "../components/paddocks-client";
@@ -35,8 +36,15 @@ export async function PaddocksPage() {
     );
   }
 
-  // Fetch paddocks
-  const result = await getPaddocksAction();
+  // Potreros y balance forrajero en paralelo. Si falla el balance, la
+  // pantalla sigue andando sin las columnas de pasto.
+  const [result, forage] = await Promise.all([
+    getPaddocksAction(),
+    getForageBalance(),
+  ]);
+  const forageByPaddock: Record<string, PaddockForageBalance> = Object.fromEntries(
+    (forage.data?.paddocks ?? []).map((p) => [p.paddockId, p])
+  );
 
   // Error state
   if (result.error) {
@@ -53,7 +61,10 @@ export async function PaddocksPage() {
   // Success - render client component with data
   return (
     <CrudPageLayout>
-      <PaddocksClient initialPaddocks={result.data || []} />
+      <PaddocksClient
+        initialPaddocks={result.data || []}
+        forageByPaddock={forageByPaddock}
+      />
     </CrudPageLayout>
   );
 }

@@ -213,38 +213,6 @@ export function RegisterForm({ className }: RegisterFormProps) {
           )}
         </div>
 
-        {/* Organization Name Input */}
-        <div className="space-y-2">
-          <Label
-            htmlFor="organizationName"
-            className={cn(THEME_CLASSES.label.base, THEME_CLASSES.label.default)}
-          >
-            Nombre del Establecimiento (opcional)
-          </Label>
-          <Input
-            id="organizationName"
-            name="organizationName"
-            type="text"
-            placeholder="ej. Estancia La Esperanza"
-            autoComplete="organization"
-            defaultValue={formState?.values?.organizationName || ""}
-            key={`organizationName-${formState?.values?.organizationName}`}
-            className={cn(
-              INPUT_CONFIG.height,
-              INPUT_CONFIG.padding,
-              INPUT_CONFIG.fontSize,
-              formState?.fieldErrors?.organizationName && THEME_CLASSES.input.error
-            )}
-            aria-invalid={Boolean(formState?.fieldErrors?.organizationName)}
-            aria-describedby={formState?.fieldErrors?.organizationName ? "organizationName-error" : undefined}
-          />
-          {formState?.fieldErrors?.organizationName && (
-            <p className="text-sm text-error-text" role="alert" id="organizationName-error">
-              {formState.fieldErrors.organizationName[0]}
-            </p>
-          )}
-        </div>
-
         {/* Email Input */}
         <div className="space-y-2">
           <Label

@@ -12,6 +12,21 @@ import {
 import { LogOut, Settings, User } from "lucide-react";
 
 /**
+ * Up to two initials from a full name, or the first letter of an email
+ */
+function getInitials(name: string): string {
+  const base = name.includes("@") ? name.split("@")[0] : name;
+  const initials = base
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
+
+  return (initials || "?").toUpperCase();
+}
+
+/**
  * User profile section at bottom of sidebar
  */
 export function UserProfile({ name, role }: { name: string; role: string }) {
@@ -30,11 +45,7 @@ export function UserProfile({ name, role }: { name: string; role: string }) {
           <button className="flex items-center gap-3 w-full hover:opacity-80 transition-opacity">
             <div className="w-10 h-10 rounded-full bg-primary border-2 border-primary flex items-center justify-center overflow-hidden">
               <span className="text-sm font-semibold text-white">
-                {name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .toUpperCase()}
+                {getInitials(name)}
               </span>
             </div>
             <div className="flex-1 min-w-0 text-left">

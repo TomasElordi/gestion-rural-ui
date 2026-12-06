@@ -180,35 +180,67 @@ export function RegisterForm({ className }: RegisterFormProps) {
 
       {/* Registration Form */}
       <form action={formAction} className="space-y-5" noValidate>
-        {/* Name Input */}
+        {/* Full Name Input */}
         <div className="space-y-2">
           <Label
-            htmlFor="name"
+            htmlFor="fullName"
             className={cn(THEME_CLASSES.label.base, THEME_CLASSES.label.default)}
           >
             Nombre Completo
           </Label>
           <Input
-            id="name"
-            name="name"
+            id="fullName"
+            name="fullName"
             type="text"
             placeholder="ej. Juan Pérez"
             autoComplete="name"
             required
-            defaultValue={formState?.values?.name || ""}
-            key={`name-${formState?.values?.name}`}
+            defaultValue={formState?.values?.fullName || ""}
+            key={`fullName-${formState?.values?.fullName}`}
             className={cn(
               INPUT_CONFIG.height,
               INPUT_CONFIG.padding,
               INPUT_CONFIG.fontSize,
-              formState?.fieldErrors?.name && THEME_CLASSES.input.error
+              formState?.fieldErrors?.fullName && THEME_CLASSES.input.error
             )}
-            aria-invalid={Boolean(formState?.fieldErrors?.name)}
-            aria-describedby={formState?.fieldErrors?.name ? "name-error" : undefined}
+            aria-invalid={Boolean(formState?.fieldErrors?.fullName)}
+            aria-describedby={formState?.fieldErrors?.fullName ? "fullName-error" : undefined}
           />
-          {formState?.fieldErrors?.name && (
-            <p className="text-sm text-error-text" role="alert" id="name-error">
-              {formState.fieldErrors.name[0]}
+          {formState?.fieldErrors?.fullName && (
+            <p className="text-sm text-error-text" role="alert" id="fullName-error">
+              {formState.fieldErrors.fullName[0]}
+            </p>
+          )}
+        </div>
+
+        {/* Organization Name Input */}
+        <div className="space-y-2">
+          <Label
+            htmlFor="organizationName"
+            className={cn(THEME_CLASSES.label.base, THEME_CLASSES.label.default)}
+          >
+            Nombre del Establecimiento (opcional)
+          </Label>
+          <Input
+            id="organizationName"
+            name="organizationName"
+            type="text"
+            placeholder="ej. Estancia La Esperanza"
+            autoComplete="organization"
+            defaultValue={formState?.values?.organizationName || ""}
+            key={`organizationName-${formState?.values?.organizationName}`}
+            className={cn(
+              INPUT_CONFIG.height,
+              INPUT_CONFIG.padding,
+              INPUT_CONFIG.fontSize,
+              formState?.fieldErrors?.organizationName && THEME_CLASSES.input.error
+            )}
+            aria-invalid={Boolean(formState?.fieldErrors?.organizationName)}
+            aria-describedby={formState?.fieldErrors?.organizationName ? "organizationName-error" : undefined}
+          />
+          {formState?.fieldErrors?.organizationName && (
+            <p className="text-sm text-error-text" role="alert" id="organizationName-error">
+              {formState.fieldErrors.organizationName[0]}
             </p>
           )}
         </div>

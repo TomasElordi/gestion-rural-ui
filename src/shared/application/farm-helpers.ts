@@ -1,13 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
-
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
-const ACTIVE_FARM_COOKIE_NAME = "active-farm-id";
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+import {
+  ACTIVE_FARM_COOKIE_NAME,
+  ACTIVE_FARM_COOKIE_OPTIONS,
+} from "@/shared/config/active-farm-cookie";
 
 // ============================================================================
 // HELPERS
@@ -15,6 +12,9 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 
 /**
  * Gets the active farm ID from cookies
+ *
+ * The cookie is set automatically by the proxy right after login (first farm
+ * of the organization) and updated by the farm selector.
  *
  * @returns The active farm ID or null if not set
  */
@@ -33,11 +33,15 @@ export async function getActiveFarmId(): Promise<string | null> {
 export async function setActiveFarmId(farmId: string): Promise<void> {
   const cookieStore = await cookies();
 
-  cookieStore.set(ACTIVE_FARM_COOKIE_NAME, farmId, {
-    maxAge: COOKIE_MAX_AGE,
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-  });
+  cookieStore.set(ACTIVE_FARM_COOKIE_NAME, farmId, ACTIVE_FARM_COOKIE_OPTIONS);
+}
+
+/**
+ * Removes the active farm cookie (on login/logout, so a farm of a previous
+ * user is never reused by the next one)
+ */
+export async function clearActiveFarmId(): Promise<void> {
+  const cookieStore = await cookies();
+
+  cookieStore.delete(ACTIVE_FARM_COOKIE_NAME);
 }

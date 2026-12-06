@@ -1,6 +1,7 @@
 "use client"
 
-import { useSession, signOut } from "next-auth/react"
+import { useSession } from "next-auth/react"
+import { logoutAction } from "@/features/authentication/application/actions"
 import { useState } from "react"
 import { Button } from "./ui/button"
 import { apiFetch } from "@/shared/infrastructure/http/api-client"
@@ -40,7 +41,7 @@ export function UserInfo() {
   }
 
   const handleLogout = async () => {
-    await signOut({ callbackUrl: "/login" })
+    await logoutAction()
   }
 
   if (status === "loading") {

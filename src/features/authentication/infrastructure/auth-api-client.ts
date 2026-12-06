@@ -80,10 +80,16 @@ class HttpClient {
     throw new Error(errorMessage)
   }
 
-  async post<T>(endpoint: string, data?: unknown): Promise<T> {
+  async post<T>(endpoint: string, data?: unknown, token?: string): Promise<T> {
+    const headers: HeadersInit = {}
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`
+    }
+
     return this.request<T>(endpoint, {
       method: "POST",
       body: data ? JSON.stringify(data) : undefined,
+      headers,
     })
   }
 
@@ -139,8 +145,18 @@ export class AuthApiClient {
     }
   }
 
+  /**
+   * GET /auth/me: returns the access token payload (sub, email, orgId, role)
+   */
   async getUserProfile(accessToken: string): Promise<UserProfileApiResponse> {
     return this.httpClient.get<UserProfileApiResponse>("/auth/me", accessToken)
+  }
+
+  /**
+   * POST /auth/logout: invalidates the refresh token stored by the API
+   */
+  async logout(accessToken: string): Promise<void> {
+    await this.httpClient.post<{ ok: boolean }>("/auth/logout", undefined, accessToken)
   }
 }
 

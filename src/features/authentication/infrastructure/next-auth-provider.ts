@@ -2,9 +2,12 @@ import NextAuth, { type User, type Session } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { type JWT } from "next-auth/jwt";
 import { authApiClient } from "./auth-api-client";
+import { setActiveFarmId } from "@/shared/application/farm-helpers";
+import { fetchDefaultFarmId } from "@/shared/infrastructure/http/default-farm";
 import {
   loginCredentialsSchema,
   InvalidCredentialsError,
+  type UserProfileApiResponse,
 } from "../domain/types";
 
 // ============================================================================
@@ -46,6 +49,40 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
 }
 
 // ============================================================================
+// USER PROFILE
+// ============================================================================
+
+/**
+ * Login only returns tokens, so the profile (id, org, role) comes from /auth/me.
+ * A failure here must not block the login.
+ */
+async function loadUserProfile(
+  accessToken: string
+): Promise<UserProfileApiResponse | null> {
+  try {
+    return await authApiClient.getUserProfile(accessToken);
+  } catch (error) {
+    console.error("[NextAuth] Error loading user profile:", error);
+    return null;
+  }
+}
+
+/**
+ * Selects the first farm of the organization as the active farm, so the page
+ * rendered right after login already has one. A failure must not block login.
+ */
+async function selectDefaultFarm(accessToken: string): Promise<void> {
+  try {
+    const farmId = await fetchDefaultFarmId(accessToken);
+    if (farmId) {
+      await setActiveFarmId(farmId);
+    }
+  } catch (error) {
+    console.error("[NextAuth] Error selecting default farm:", error);
+  }
+}
+
+// ============================================================================
 // AUTHORIZATION HANDLER
 // ============================================================================
 
@@ -71,16 +108,18 @@ async function authorizeUser(
 
   try {
     const response = await authApiClient.login(validCredentials);
+    const profile = await loadUserProfile(response.accessToken);
+    await selectDefaultFarm(response.accessToken);
 
     // Map API response to NextAuth User
     const user = {
-      id: response.user?.id || validCredentials.email,
-      email: validCredentials.email,
-      name: response.user?.name,
+      id: profile?.sub || validCredentials.email,
+      email: profile?.email || validCredentials.email,
+      name: profile?.fullName || undefined,
       accessToken: response.accessToken,
       refreshToken: response.refreshToken,
-      organizationId: response.user?.organizationId,
-      role: response.user?.role,
+      organizationId: profile?.orgId,
+      role: profile?.role,
     } as User;
 
     return user;

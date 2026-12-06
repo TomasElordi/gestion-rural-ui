@@ -201,48 +201,18 @@ export function PaddockStateChart({ distribution }: Props) {
 
 ## Backend Contract
 
-### GET /organizations/:orgId/dashboard/stats
+The API has **no** `/dashboard/*` endpoints. Dashboard data is composed in
+`infrastructure/dashboard-api-client.ts` and `infrastructure/insights-api-client.ts`
+from these farm-scoped endpoints (response types live in `domain/`):
 
-**Response:**
-```json
-{
-  "totalPaddocks": 42,
-  "activePaddocks": 15,
-  "restingPaddocks": 27,
-  "totalAlerts": 8
-}
-```
-
-### GET /organizations/:orgId/insights/critical-alerts
-
-**Response:**
-```json
-[
-  {
-    "id": "paddock-123",
-    "paddockName": "Potrero Norte",
-    "farmName": "La Esperanza",
-    "currentState": "PASTOREANDO",
-    "grazingDays": 30,
-    "restDays": 5,
-    "rotations": 12,
-    "lastGrazingDate": "2024-01-15T10:00:00Z",
-    "lastRestDate": "2024-01-10T10:00:00Z"
-  }
-]
-```
-
-### GET /organizations/:orgId/insights/paddock-state-distribution
-
-**Response:**
-```json
-{
-  "excellent": 10,
-  "good": 15,
-  "fair": 12,
-  "poor": 5
-}
-```
+| Endpoint                                              | Used for                         |
+| ----------------------------------------------------- | -------------------------------- |
+| `GET /farms/:farmId/insights/stocking-rate?from&to`   | Stats cards (carga animal)       |
+| `GET /farms/:farmId/insights/occupancy?from&to`       | Stats cards (ocupación)          |
+| `GET /farms/:farmId/insights/rest-days`               | Stats cards, critical alerts     |
+| `GET /farms/:farmId/insights/active-alerts?from&to`   | Critical alerts table            |
+| `GET /farms/:farmId/insights/timeline?from&to`        | Available, not used yet          |
+| `GET /farms/:farmId/grazing-events?from&to`           | Stats cards (eventos)            |
 
 ## Usage
 
@@ -318,8 +288,8 @@ export function DashboardPage() {
 **Problem:** Stats cards show skeleton forever
 
 **Solutions:**
-- Check backend endpoint `/organizations/:orgId/dashboard/stats` is responding
-- Verify `organizationId` is valid
+- Check the `/farms/:farmId/insights/*` endpoints are responding
+- Verify an active farm is selected (`active-farm-id` cookie)
 - Check network tab for API errors
 - Add error boundary: `<StatsCardsError />`
 

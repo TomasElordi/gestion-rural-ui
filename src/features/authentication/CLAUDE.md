@@ -232,10 +232,10 @@ Authorization: Bearer <access_token>
 
 ## Middleware Integration
 
-The authentication system works with `src/middleware.ts` to protect routes:
+The authentication system works with `src/proxy.ts` (Next 16 proxy, formerly middleware) to protect routes:
 
 ```typescript
-// middleware.ts
+// proxy.ts
 export default auth(async function middleware(req: NextRequest) {
   const session = req.auth;
   const isLoginPage = req.nextUrl.pathname === "/login";
@@ -348,5 +348,5 @@ curl -X POST http://localhost:3001/auth/login \
 ## Related Documentation
 
 - Main CLAUDE.md → [/CLAUDE.md](../../CLAUDE.md)
-- Middleware docs → [/src/middleware.ts](../../middleware.ts)
+- Proxy (route protection) → [/src/proxy.ts](../../proxy.ts)
 - Shared API Client → [/src/shared/infrastructure/http/CLAUDE.md](../../shared/infrastructure/http/CLAUDE.md)

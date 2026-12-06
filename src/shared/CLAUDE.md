@@ -12,7 +12,8 @@ shared/
 │   └── theme.ts                    # Theme constants (colors, spacing, typography)
 ├── infrastructure/
 │   └── http/
-│       └── api-client.ts           # Centralized API client with auth
+│       ├── http-core.ts            # Low-level transport + ApiError (no NextAuth)
+│       └── api-client.ts           # Centralized API client with auth (built on http-core)
 ├── presentation/
 │   ├── components/
 │   │   ├── ui/                     # shadcn/ui components
@@ -64,7 +65,10 @@ shared/
 
 ### API Client (`infrastructure/http/api-client.ts`)
 
-Centralized HTTP client with automatic authentication:
+Centralized HTTP client with automatic authentication. It is the only HTTP
+client for the backend: feature clients (`*-api-client.ts`) build on it.
+`http-core.ts` holds the transport and `ApiError`; use it directly only where
+a session cannot exist yet (NextAuth login/refresh in `auth-api-client.ts`).
 
 ```typescript
 import { apiFetch } from "@/shared/infrastructure/http/api-client";

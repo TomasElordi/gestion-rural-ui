@@ -11,8 +11,7 @@ map/
 ├── domain/
 │   ├── types.ts                    # Paddock, WaterPoint, GrazingEvent types
 │   └── geocoding-types.ts          # Geocoding search types
-├── infrastructure/
-│   ├── paddocks-api-client.ts      # Paddocks CRUD API
+├── infrastructure/               # Paddocks CRUD uses PaddocksApiClient from features/paddocks
 │   ├── water-points-api-client.ts  # Water points CRUD API
 │   └── maptiler-geocoding-client.ts # Geocoding search API
 ├── presentation/
@@ -371,7 +370,7 @@ export const LAYER_STYLES = {
    ↓
 10. handleCreatePaddock({ name, geometry, ... })
     ↓
-11. API call: POST /organizations/:orgId/paddocks
+11. API call: POST /farms/:farmId/paddocks
     ↓
 12. Refresh paddocks data
     ↓
@@ -397,7 +396,7 @@ export const LAYER_STYLES = {
    ↓
 8. handleCreateWaterPoint({ name, geometry, ... })
    ↓
-9. API call: POST /organizations/:orgId/water-points
+9. API call: POST /farms/:farmId/water-points
    ↓
 10. Refresh water points data
     ↓
@@ -478,27 +477,12 @@ export function MapSearch({ map }: Props) {
 
 ### Paddocks Endpoints
 
-**GET /organizations/:orgId/paddocks?farmId=:farmId**
+**GET /farms/:farmId/map-layers**
 
-Response:
-```json
-[
-  {
-    "id": "paddock-123",
-    "name": "Potrero Norte",
-    "area": 15.5,
-    "perimeter": 2.3,
-    "farmId": "farm-456",
-    "state": "DESCANSANDO",
-    "geometry": {
-      "type": "Polygon",
-      "coordinates": [[[lng, lat], [lng, lat], ...]]
-    }
-  }
-]
-```
+Returns paddocks, water points, herd groups and grazing events in one call.
+Response type: `MapLayersResponse` in `domain/types.ts` (loaded by `useMapLayers`).
 
-**POST /organizations/:orgId/paddocks**
+**POST /farms/:farmId/paddocks**
 
 Request:
 ```json
@@ -512,11 +496,11 @@ Request:
 }
 ```
 
-**PUT /organizations/:orgId/paddocks/:id**
+**PATCH /farms/:farmId/paddocks/:id**
 
 Request: Same as POST
 
-**DELETE /organizations/:orgId/paddocks/:id**
+**DELETE /farms/:farmId/paddocks/:id**
 
 Response: `204 No Content`
 

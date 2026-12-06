@@ -19,6 +19,7 @@ import {
   MAX_ZOOM,
   getMapTilerStyleUrl,
 } from "../config/map-constants";
+import { MAP_DRAW_STYLES } from "@/shared/config/map-draw-styles";
 
 // ============================================================================
 // TYPES
@@ -136,14 +137,11 @@ function createDrawInstance(
     displayControlsDefault: false,
     controls: {},
     defaultMode: "simple_select",
+    styles: MAP_DRAW_STYLES,
   });
 
   // Add draw control to map
-  // mapbox-gl-draw tipa sus controles para mapbox-gl; son compatibles con maplibre
-  mapInstance.addControl(
-    drawInstance as unknown as maplibregl.IControl,
-    "top-left"
-  );
+  mapInstance.addControl(drawInstance as unknown as maplibregl.IControl, "top-left");
 
   // Set up event handlers that use callback refs
   mapInstance.on("draw.create", (e: DrawCreateEvent) => {

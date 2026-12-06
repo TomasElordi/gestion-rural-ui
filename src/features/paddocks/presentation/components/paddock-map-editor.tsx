@@ -19,6 +19,7 @@ import { MapSearch } from "@/features/map/presentation/components/map-search";
 import type { GeocodingResult } from "@/features/map/domain/geocoding-types";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
+import { MAP_DRAW_STYLES } from "@/shared/config/map-draw-styles";
 
 // ============================================================================
 // CONSTANTS
@@ -107,81 +108,9 @@ export function PaddockMapEditor({
         combine_features: false,
         uncombine_features: false,
       },
-      styles: [
-        // Polygon fill (darker green with transparency)
-        {
-          id: "gl-draw-polygon-fill-inactive",
-          type: "fill",
-          filter: ["all", ["==", "active", "false"], ["==", "$type", "Polygon"]],
-          paint: {
-            "fill-color": "#15803d", // green-700 (darker green)
-            "fill-opacity": 0.4,
-          },
-        },
-        {
-          id: "gl-draw-polygon-fill-active",
-          type: "fill",
-          filter: ["all", ["==", "active", "true"], ["==", "$type", "Polygon"]],
-          paint: {
-            "fill-color": "#15803d", // green-700
-            "fill-opacity": 0.4,
-          },
-        },
-        // Polygon outline (darker green, solid)
-        {
-          id: "gl-draw-polygon-stroke-inactive",
-          type: "line",
-          filter: ["all", ["==", "active", "false"], ["==", "$type", "Polygon"]],
-          layout: {
-            "line-cap": "round",
-            "line-join": "round",
-          },
-          paint: {
-            "line-color": "#15803d", // green-700
-            "line-width": 3,
-          },
-        },
-        {
-          id: "gl-draw-polygon-stroke-active",
-          type: "line",
-          filter: ["all", ["==", "active", "true"], ["==", "$type", "Polygon"]],
-          layout: {
-            "line-cap": "round",
-            "line-join": "round",
-          },
-          paint: {
-            "line-color": "#15803d", // green-700
-            "line-width": 3,
-          },
-        },
-        // Vertex points
-        {
-          id: "gl-draw-polygon-and-line-vertex-inactive",
-          type: "circle",
-          filter: ["all", ["==", "meta", "vertex"], ["==", "$type", "Point"]],
-          paint: {
-            "circle-radius": 5,
-            "circle-color": "#fff",
-            "circle-stroke-color": "#15803d",
-            "circle-stroke-width": 2,
-          },
-        },
-        // Midpoint handles
-        {
-          id: "gl-draw-polygon-midpoint",
-          type: "circle",
-          filter: ["all", ["==", "$type", "Point"], ["==", "meta", "midpoint"]],
-          paint: {
-            "circle-radius": 4,
-            "circle-color": "#fff",
-            "circle-stroke-color": "#15803d",
-            "circle-stroke-width": 2,
-          },
-        },
-      ],
+      styles: MAP_DRAW_STYLES,
     });
 
-    // mapbox-gl-draw tipa sus controles para mapbox-gl; son compatibles con maplibre
     map.addControl(draw as unknown as maplibregl.IControl);
     drawRef.current = draw;
 

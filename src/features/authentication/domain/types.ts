@@ -47,12 +47,6 @@ export const registerSchema = z.object({
     .string()
     .trim()
     .min(2, "El nombre debe tener al menos 2 caracteres"),
-  organizationName: z
-    .string()
-    .trim()
-    .max(120, "El nombre del establecimiento es demasiado largo")
-    .optional()
-    .transform((value) => (value ? value : undefined)),
   email: z
     .string()
     .min(1, "El email es requerido")

@@ -49,14 +49,12 @@ export interface RegisterFormState {
   success?: boolean
   fieldErrors?: {
     fullName?: string[]
-    organizationName?: string[]
     email?: string[]
     password?: string[]
     confirmPassword?: string[]
   }
   values?: {
     fullName: string
-    organizationName: string
     email: string
     password: string
     confirmPassword: string
@@ -318,7 +316,6 @@ export async function registerAction(
 ): Promise<RegisterFormState> {
   // Extract form data
   const fullName = (formData.get("fullName") as string | null) ?? ""
-  const organizationName = (formData.get("organizationName") as string | null) ?? ""
   const email = formData.get("email") as string
   const password = formData.get("password") as string
   const confirmPassword = formData.get("confirmPassword") as string
@@ -326,7 +323,6 @@ export async function registerAction(
   // Validate with Zod schema
   const validation = registerSchema.safeParse({
     fullName,
-    organizationName,
     email,
     password,
     confirmPassword,
@@ -338,14 +334,12 @@ export async function registerAction(
       error: "Por favor verifica tu entrada e intenta nuevamente",
       fieldErrors: {
         fullName: fieldErrors.fullName,
-        organizationName: fieldErrors.organizationName,
         email: fieldErrors.email,
         password: fieldErrors.password,
         confirmPassword: fieldErrors.confirmPassword,
       },
       values: {
         fullName,
-        organizationName,
         email: email || "",
         password: password || "",
         confirmPassword: confirmPassword || "",
@@ -356,11 +350,12 @@ export async function registerAction(
   try {
     // Call backend API to register user
     // API contract: RegisterDto { email, password, fullName?, organizationName? }
+    // organizationName is not sent: the API uses its default name and the
+    // establishment (farm) name is asked once, in onboarding
     await apiFetch<{ accessToken: string; refreshToken: string }>("/auth/register", {
       method: "POST",
       body: JSON.stringify({
         fullName: validation.data.fullName,
-        organizationName: validation.data.organizationName,
         email: validation.data.email,
         password: validation.data.password,
       }),
@@ -396,7 +391,6 @@ export async function registerAction(
       success: false,
       values: {
         fullName: validation.data.fullName,
-        organizationName: validation.data.organizationName ?? "",
         email: validation.data.email,
         password: validation.data.password,
         confirmPassword: validation.data.confirmPassword,

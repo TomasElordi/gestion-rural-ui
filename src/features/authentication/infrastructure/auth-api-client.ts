@@ -40,9 +40,22 @@ export class AuthApiClient {
     }
   }
 
+  /**
+   * GET /auth/me: returns the access token payload (sub, email, orgId, role)
+   */
   async getUserProfile(accessToken: string): Promise<UserProfileApiResponse> {
     return httpRequest<UserProfileApiResponse>("/auth/me", {
       method: "GET",
+      token: accessToken,
+    })
+  }
+
+  /**
+   * POST /auth/logout: invalidates the refresh token stored by the API
+   */
+  async logout(accessToken: string): Promise<void> {
+    await httpRequest<{ ok: boolean }>("/auth/logout", {
+      method: "POST",
       token: accessToken,
     })
   }

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth } from "@/features/authentication";
+import {
+  ACTIVE_FARM_COOKIE_NAME,
+  ACTIVE_FARM_COOKIE_OPTIONS,
+} from "@/shared/config/active-farm-cookie";
+import { fetchDefaultFarmId } from "@/shared/infrastructure/http/default-farm";
 
 export default auth(async function middleware(req: NextRequest) {
   // @ts-ignore - auth agrega la propiedad auth a req
@@ -47,6 +52,30 @@ export default auth(async function middleware(req: NextRequest) {
   // Si no está autenticado en cualquier otra ruta que no sea pública o onboarding, redirigir a /login
   if (!isPublicAuthPage && !isOnboardingPage && !isAuth) {
     return NextResponse.redirect(new URL("/login", req.url));
+  }
+
+  // Fallback for sessions without an active farm (the login already picks
+  // one): select the first farm of the organization. The cookie is written on
+  // the request too, so the page rendered in this same request already sees it.
+  if (
+    isAuth &&
+    session?.accessToken &&
+    !req.cookies.get(ACTIVE_FARM_COOKIE_NAME)?.value
+  ) {
+    const farmId = await fetchDefaultFarmId(session.accessToken);
+    if (farmId) {
+      req.cookies.set(ACTIVE_FARM_COOKIE_NAME, farmId);
+      const response = NextResponse.next({
+        request: { headers: req.headers },
+      });
+      response.headers.set("x-pathname", req.nextUrl.pathname);
+      response.cookies.set(
+        ACTIVE_FARM_COOKIE_NAME,
+        farmId,
+        ACTIVE_FARM_COOKIE_OPTIONS
+      );
+      return response;
+    }
   }
 
   // Add pathname to headers for layout to use

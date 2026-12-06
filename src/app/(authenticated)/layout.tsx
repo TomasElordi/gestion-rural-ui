@@ -2,7 +2,7 @@
 // IMPORTS
 // ============================================================================
 
-import { auth } from "@/features/authentication";
+import { auth, getRoleLabel } from "@/features/authentication";
 import { Sidebar } from "@/shared/presentation/components/layout";
 
 // ============================================================================
@@ -41,7 +41,10 @@ export default async function AuthenticatedLayout({
   return (
     <div className="flex min-h-screen bg-background-primary">
       {/* Sidebar - Fixed on left */}
-      <Sidebar userName={session?.user?.name} userRole={session?.user?.role} />
+      <Sidebar
+        userName={session?.user?.name || session?.user?.email}
+        userRole={getRoleLabel(session?.user?.role)}
+      />
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col">
         {/* Page Content */}

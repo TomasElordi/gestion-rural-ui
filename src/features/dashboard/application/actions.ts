@@ -4,16 +4,12 @@
 // IMPORTS
 // ============================================================================
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
-const ACTIVE_FARM_COOKIE_NAME = "active-farm-id";
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+import {
+  getActiveFarmId as getActiveFarmIdFromCookie,
+  setActiveFarmId,
+} from "@/shared/application/farm-helpers";
 
 // ============================================================================
 // SERVER ACTIONS
@@ -25,15 +21,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
  * @param farmId - The ID of the farm to set as active
  */
 export async function setActiveFarmAction(farmId: string): Promise<void> {
-  const cookieStore = await cookies();
-
-  cookieStore.set(ACTIVE_FARM_COOKIE_NAME, farmId, {
-    maxAge: COOKIE_MAX_AGE,
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-  });
+  await setActiveFarmId(farmId);
 
   revalidatePath("/");
 }
@@ -61,8 +49,5 @@ export async function updateDateRangeAction(
  * @returns The active farm ID or null if not set
  */
 export async function getActiveFarmId(): Promise<string | null> {
-  const cookieStore = await cookies();
-  const farmId = cookieStore.get(ACTIVE_FARM_COOKIE_NAME);
-
-  return farmId?.value ?? null;
+  return getActiveFarmIdFromCookie();
 }

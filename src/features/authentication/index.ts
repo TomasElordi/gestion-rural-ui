@@ -11,6 +11,7 @@ export type {
   AuthTokens,
   UserProfile,
   AuthenticatedUser,
+  MembershipRole,
 } from "./domain/types"
 
 export {
@@ -22,10 +23,11 @@ export {
   InvalidCredentialsError,
   TokenExpiredError,
   RefreshTokenError,
+  getRoleLabel,
 } from "./domain/types"
 
 // Application (Server Actions)
-export { loginAction, registerAction, forgotPasswordAction, resetPasswordAction } from "./application/actions"
+export { loginAction, logoutAction, registerAction, forgotPasswordAction, resetPasswordAction } from "./application/actions"
 export type { LoginFormState, RegisterFormState, ForgotPasswordFormState, ResetPasswordFormState } from "./application/actions"
 
 // Infrastructure

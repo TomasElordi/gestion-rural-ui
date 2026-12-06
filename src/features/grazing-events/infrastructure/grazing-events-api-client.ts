@@ -62,10 +62,11 @@ export async function createGrazingEvent(
  *
  * @example
  * const event = await updateGrazingEvent(farmId, eventId, {
- *   status: "done",
  *   endAt: "2024-02-21T18:00:00.000Z",
  *   notes: "Evento finalizado"
  * });
+ *
+ * To close an active event use finishGrazingEvent instead.
  */
 export async function updateGrazingEvent(
   farmId: string,
@@ -76,6 +77,28 @@ export async function updateGrazingEvent(
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+}
+
+/**
+ * Finish an active grazing event
+ *
+ * POST /farms/{farmId}/grazing-events/{eventId}/finish
+ * The API sets status "done" and endAt = now, computes the duration and
+ * updates the paddock status (free, lastGrazedAt, rest period).
+ * Closing an event with PATCH { status: "done" } skips part of that logic.
+ *
+ * @param farmId - The ID of the farm
+ * @param eventId - The ID of the active grazing event
+ * @returns The finished grazing event
+ */
+export async function finishGrazingEvent(
+  farmId: string,
+  eventId: string
+): Promise<GrazingEvent> {
+  return apiFetch<GrazingEvent>(
+    `/farms/${farmId}/grazing-events/${eventId}/finish`,
+    { method: "POST" }
+  );
 }
 
 /**

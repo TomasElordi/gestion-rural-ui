@@ -43,10 +43,16 @@ export const resetPasswordSchema = z.object({
 })
 
 export const registerSchema = z.object({
-  name: z
+  fullName: z
     .string()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
-    .trim(),
+    .trim()
+    .min(2, "El nombre debe tener al menos 2 caracteres"),
+  organizationName: z
+    .string()
+    .trim()
+    .max(120, "El nombre del establecimiento es demasiado largo")
+    .optional()
+    .transform((value) => (value ? value : undefined)),
   email: z
     .string()
     .min(1, "El email es requerido")
@@ -95,16 +101,13 @@ export interface AuthenticatedUser {
 // API RESPONSE TYPES
 // ============================================================================
 
+/**
+ * POST /auth/login and POST /auth/register only return the token pair.
+ * The user profile comes from GET /auth/me.
+ */
 export interface LoginApiResponse {
   accessToken: string
   refreshToken: string
-  user?: {
-    id: string
-    email: string
-    name?: string
-    organizationId?: string
-    role?: string
-  }
 }
 
 export interface RefreshTokenApiResponse {
@@ -112,12 +115,31 @@ export interface RefreshTokenApiResponse {
   refreshToken: string
 }
 
+/**
+ * GET /auth/me returns the decoded access token payload.
+ * `fullName` is not exposed by the API yet; it is read when present.
+ */
 export interface UserProfileApiResponse {
-  id: string
+  sub: string
   email: string
-  name?: string
-  organizationId?: string
-  role?: string
+  orgId?: string
+  role?: MembershipRole
+  fullName?: string | null
+}
+
+export type MembershipRole = "owner" | "admin" | "advisor" | "operator" | "viewer"
+
+export const MEMBERSHIP_ROLE_LABELS: Record<MembershipRole, string> = {
+  owner: "Propietario",
+  admin: "Administrador",
+  advisor: "Asesor",
+  operator: "Operario",
+  viewer: "Solo lectura",
+}
+
+export function getRoleLabel(role?: string | null): string | null {
+  if (!role) return null
+  return MEMBERSHIP_ROLE_LABELS[role as MembershipRole] ?? role
 }
 
 // ============================================================================

@@ -6,6 +6,7 @@ import { apiFetch } from "@/shared/infrastructure/http/api-client";
 import { getActiveFarmId } from "@/shared/application/farm-helpers";
 import {
   createGrazingEvent,
+  finishGrazingEvent,
   updateGrazingEvent,
 } from "../infrastructure/grazing-events-api-client";
 import type { GrazingEvent } from "../domain/types";
@@ -29,6 +30,43 @@ export interface MovementRegistrationData {
 // ============================================================================
 // HELPER FUNCTIONS
 // ============================================================================
+
+/** Tolerance before correcting the endAt set by /finish (server time) */
+const END_AT_TOLERANCE_MS = 60 * 1000;
+
+/**
+ * Close an active grazing event at the movement date and time
+ *
+ * Uses POST /finish so the API updates the paddock status (free, last grazed
+ * date, rest period). /finish always ends the event "now", so when the user
+ * registered the movement at another time, endAt is then corrected with a
+ * PATCH that only touches the date.
+ */
+async function closeGrazingEvent(
+  farmId: string,
+  event: GrazingEvent,
+  endAt: string
+): Promise<void> {
+  const requestedEnd = new Date(endAt);
+  if (Number.isNaN(requestedEnd.getTime())) {
+    throw new Error("La fecha y hora del movimiento no son válidas");
+  }
+  if (requestedEnd.getTime() <= new Date(event.startAt).getTime()) {
+    throw new Error(
+      "La fecha del movimiento debe ser posterior al ingreso del lote al potrero"
+    );
+  }
+
+  const finished = await finishGrazingEvent(farmId, event.id);
+
+  const finishedEnd = finished.endAt ? new Date(finished.endAt).getTime() : null;
+  if (
+    finishedEnd === null ||
+    Math.abs(finishedEnd - requestedEnd.getTime()) > END_AT_TOLERANCE_MS
+  ) {
+    await updateGrazingEvent(farmId, event.id, { endAt });
+  }
+}
 
 /**
  * Execute movement logic
@@ -73,18 +111,12 @@ async function executeMovement(
 
     // Close source event if exists
     if (sourceEvent) {
-      await updateGrazingEvent(farmId, sourceEvent.id, {
-        endAt: movementDateTime,
-        status: "done",
-      });
+      await closeGrazingEvent(farmId, sourceEvent, movementDateTime);
     }
 
     // Close destination event if exists (any herd group that was there)
     if (destinationEvent) {
-      await updateGrazingEvent(farmId, destinationEvent.id, {
-        endAt: movementDateTime,
-        status: "done",
-      });
+      await closeGrazingEvent(farmId, destinationEvent, movementDateTime);
     }
 
     // Create new event in destination paddock starting at movement datetime
@@ -112,10 +144,7 @@ async function executeMovement(
 
     // Close destination event if exists (any herd group that was there)
     if (destinationEvent) {
-      await updateGrazingEvent(farmId, destinationEvent.id, {
-        endAt: movementDateTime,
-        status: "done",
-      });
+      await closeGrazingEvent(farmId, destinationEvent, movementDateTime);
     }
 
     // Create new event in destination paddock
@@ -143,10 +172,7 @@ async function executeMovement(
 
     if (activeEvent) {
       // Close the active event with the movement datetime
-      await updateGrazingEvent(farmId, activeEvent.id, {
-        endAt: movementDateTime,
-        status: "done",
-      });
+      await closeGrazingEvent(farmId, activeEvent, movementDateTime);
     }
   }
   // Invalid scenario

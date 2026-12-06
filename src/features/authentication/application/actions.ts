@@ -1,6 +1,8 @@
 "use server"
 
-import { signIn, signOut } from "../infrastructure/next-auth-provider"
+import { auth, signIn, signOut } from "../infrastructure/next-auth-provider"
+import { authApiClient } from "../infrastructure/auth-api-client"
+import { clearActiveFarmId } from "@/shared/application/farm-helpers"
 import { redirect } from "next/navigation"
 import { loginCredentialsSchema, forgotPasswordSchema, resetPasswordSchema, registerSchema } from "../domain/types"
 import { AuthError } from "next-auth"
@@ -46,13 +48,15 @@ export interface RegisterFormState {
   error: string | null
   success?: boolean
   fieldErrors?: {
-    name?: string[]
+    fullName?: string[]
+    organizationName?: string[]
     email?: string[]
     password?: string[]
     confirmPassword?: string[]
   }
   values?: {
-    name: string
+    fullName: string
+    organizationName: string
     email: string
     password: string
     confirmPassword: string
@@ -96,6 +100,10 @@ export async function loginAction(
   }
 
   try {
+    // Forget the farm selected by a previous session: the proxy picks the
+    // first farm of the new user's organization on the next request
+    await clearActiveFarmId()
+
     // Attempt authentication using NextAuth signIn
     const result = await signIn("credentials", {
       email: validation.data.email,
@@ -145,9 +153,22 @@ export async function loginAction(
 
 /**
  * Server action for user logout
- * Signs out the user and redirects to login page
+ * Calls POST /auth/logout, clears the active farm and the NextAuth session,
+ * then redirects to login page
  */
 export async function logoutAction(): Promise<void> {
+  // Invalidate the refresh token in the API (best effort: the local session
+  // is closed even if the API is unreachable or the token already expired)
+  try {
+    const session = await auth()
+    if (session?.accessToken) {
+      await authApiClient.logout(session.accessToken)
+    }
+  } catch (error) {
+    console.error("[logoutAction] Error calling /auth/logout:", error)
+  }
+
+  await clearActiveFarmId()
   await signOut({ redirectTo: "/login" })
 }
 
@@ -296,14 +317,16 @@ export async function registerAction(
   formData: FormData
 ): Promise<RegisterFormState> {
   // Extract form data
-  const name = formData.get("name") as string
+  const fullName = (formData.get("fullName") as string | null) ?? ""
+  const organizationName = (formData.get("organizationName") as string | null) ?? ""
   const email = formData.get("email") as string
   const password = formData.get("password") as string
   const confirmPassword = formData.get("confirmPassword") as string
 
   // Validate with Zod schema
   const validation = registerSchema.safeParse({
-    name,
+    fullName,
+    organizationName,
     email,
     password,
     confirmPassword,
@@ -314,13 +337,15 @@ export async function registerAction(
     return {
       error: "Por favor verifica tu entrada e intenta nuevamente",
       fieldErrors: {
-        name: fieldErrors.name,
+        fullName: fieldErrors.fullName,
+        organizationName: fieldErrors.organizationName,
         email: fieldErrors.email,
         password: fieldErrors.password,
         confirmPassword: fieldErrors.confirmPassword,
       },
       values: {
-        name: name || "",
+        fullName,
+        organizationName,
         email: email || "",
         password: password || "",
         confirmPassword: confirmPassword || "",
@@ -330,15 +355,20 @@ export async function registerAction(
 
   try {
     // Call backend API to register user
-    const response = await apiFetch<{ accessToken: string; refreshToken: string }>("/auth/register", {
+    // API contract: RegisterDto { email, password, fullName?, organizationName? }
+    await apiFetch<{ accessToken: string; refreshToken: string }>("/auth/register", {
       method: "POST",
       body: JSON.stringify({
-        name: validation.data.name,
+        fullName: validation.data.fullName,
+        organizationName: validation.data.organizationName,
         email: validation.data.email,
         password: validation.data.password,
       }),
       skipAuth: true,
     })
+
+    // New account: drop any farm selected by a previous session
+    await clearActiveFarmId()
 
     // Auto-login the user after successful registration
     await signIn("credentials", {
@@ -365,7 +395,8 @@ export async function registerAction(
       error: errorMessage,
       success: false,
       values: {
-        name: validation.data.name,
+        fullName: validation.data.fullName,
+        organizationName: validation.data.organizationName ?? "",
         email: validation.data.email,
         password: validation.data.password,
         confirmPassword: validation.data.confirmPassword,

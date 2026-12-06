@@ -46,11 +46,3 @@ export interface DashboardStats {
   };
 }
 
-/**
- * Paddock state distribution for visualization
- */
-export interface PaddockStateDistribution {
-  recovered: number;
-  resting: number;
-  occupied: number;
-}

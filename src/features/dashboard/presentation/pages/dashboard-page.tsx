@@ -12,6 +12,7 @@ import {
   PaddockStateChartServer,
   PaddockStateChartSkeleton,
 } from "../components";
+import { WeatherCardServer, WeatherCardSkeleton } from "@/features/rainfall";
 
 // ============================================================================
 // TYPES
@@ -81,6 +82,13 @@ export async function DashboardPage({ searchParams }: DashboardPageProps) {
       <Suspense fallback={<StatsCardsSkeleton />}>
         <StatsCardsServer from={dateRange.from} to={dateRange.to} />
       </Suspense>
+
+      {/* Clima del campo (Open-Meteo) */}
+      <div className="mt-8">
+        <Suspense fallback={<WeatherCardSkeleton />}>
+          <WeatherCardServer />
+        </Suspense>
+      </div>
 
       {/* Alerts and State Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -85,14 +85,20 @@ export function WaterPointFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Update form fields when initialData changes
-  useEffect(() => {
+  // Reset form fields when the modal opens or initialData changes.
+  // Adjusting state during render avoids a setState-in-effect.
+  const resetKey = open
+    ? `${initialData?.name ?? ""}\u0000${initialData?.type ?? ""}`
+    : null;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
     if (open) {
       setName(initialData?.name || "");
       setType(initialData?.type || "tanque");
       setError(null);
     }
-  }, [open, initialData?.name, initialData?.type]);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

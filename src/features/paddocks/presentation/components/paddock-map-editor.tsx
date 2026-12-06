@@ -181,7 +181,8 @@ export function PaddockMapEditor({
       ],
     });
 
-    map.addControl(draw as any);
+    // mapbox-gl-draw tipa sus controles para mapbox-gl; son compatibles con maplibre
+    map.addControl(draw as unknown as maplibregl.IControl);
     drawRef.current = draw;
 
     // Set up event handlers using refs to avoid re-creating the map

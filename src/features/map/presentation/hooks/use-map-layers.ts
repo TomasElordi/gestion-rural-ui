@@ -98,16 +98,12 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
     setRefreshTrigger((prev) => prev + 1);
   };
 
-  useEffect(() => {
-    // Wait for session to load
-    if (status === "loading") {
-      return;
-    }
+  // Session resolved but without a token: derived error state (no fetch)
+  const isMissingToken = status !== "loading" && !session?.accessToken;
 
-    // If no session, set error
-    if (!session?.accessToken) {
-      setError("No authentication token available");
-      setIsLoading(false);
+  useEffect(() => {
+    // Wait for session to load; without a token there is nothing to fetch
+    if (status === "loading" || !session?.accessToken) {
       return;
     }
 
@@ -148,21 +144,11 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
 
   // Memoize GeoJSON conversions to prevent unnecessary re-renders
   const paddocksGeoJSON = useMemo(() => {
-    const result = data ? paddocksToGeoJSON(data.paddocks) : null;
-    // Add unique ID to track if object is being recreated
-    if (result) {
-      (result as any)._id = Math.random().toString(36).substr(2, 9);
-    }
-    return result;
+    return data ? paddocksToGeoJSON(data.paddocks) : null;
   }, [data]);
 
   const waterPointsGeoJSON = useMemo(() => {
-    const result = data ? waterPointsToGeoJSON(data.waterPoints) : null;
-    // Add unique ID to track if object is being recreated
-    if (result) {
-      (result as any)._id = Math.random().toString(36).substr(2, 9);
-    }
-    return result;
+    return data ? waterPointsToGeoJSON(data.waterPoints) : null;
   }, [data]);
 
   return {
@@ -172,8 +158,8 @@ export function useMapLayers(farmId: string): UseMapLayersResult {
     waterPoints: data?.waterPoints ?? [],
     herdGroups: data?.herdGroups ?? [],
     grazingEvents: data?.grazingEvents ?? [],
-    isLoading,
-    error,
+    isLoading: isMissingToken ? false : isLoading,
+    error: isMissingToken ? "No authentication token available" : error,
     refetch,
   };
 }

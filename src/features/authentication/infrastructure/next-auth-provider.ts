@@ -1,4 +1,4 @@
-import NextAuth, { type User, type Session } from "next-auth";
+import NextAuth, { type Account, type User, type Session } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { type JWT } from "next-auth/jwt";
 import { authApiClient } from "./auth-api-client";
@@ -98,7 +98,7 @@ async function authorizeUser(
 async function handleJwtCallback(params: {
   token: JWT;
   user?: User;
-  account?: any;
+  account?: Account | null;
   trigger?: "signIn" | "signUp" | "update";
 }): Promise<JWT> {
   const { token, user, account, trigger } = params;

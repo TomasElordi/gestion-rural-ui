@@ -311,7 +311,6 @@ export async function getDashboardStats(
  * Get critical alerts for a farm
  *
  * Fetches active alerts and processes them to identify critical issues.
- * Server-side version of the useCriticalAlerts hook.
  *
  * @param farmId - The farm ID
  * @param from - Start date (ISO 8601 format)

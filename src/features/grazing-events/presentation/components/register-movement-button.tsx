@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/shared/utils/cn";
 import { MovementRegistrationModal, type MovementData } from "./movement-registration-modal";
+import type { HerdGroup } from "@/features/herd-groups";
 import {
   getMovementRegistrationData,
   registerMovementAction,
@@ -38,7 +39,7 @@ const BUTTON_CONFIG = {
 export function RegisterMovementButton() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [movementData, setMovementData] = useState<MovementRegistrationData | null>(null);
-  const [herdGroups, setHerdGroups] = useState<any[]>([]);
+  const [herdGroups, setHerdGroups] = useState<HerdGroup[]>([]);
 
   const handleOpenModal = useCallback(async () => {
     // Fetch all required data in parallel

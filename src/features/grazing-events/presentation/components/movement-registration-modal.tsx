@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
@@ -28,7 +28,7 @@ import {
 import { Calendar } from "@/shared/presentation/components/ui/calendar";
 import { THEME_CLASSES } from "@/shared/utils/theme";
 import { cn } from "@/shared/utils/cn";
-import type { HerdGroup } from "@/features/map/domain/types";
+import type { HerdGroup } from "@/features/herd-groups";
 import type { Paddock } from "@/features/paddocks/domain/types";
 import type { GrazingEvent } from "../../domain/types";
 
@@ -397,7 +397,9 @@ export function MovementRegistrationModal({
   preselectedPaddockId,
 }: MovementRegistrationModalProps) {
   const [selectedHerdGroupId, setSelectedHerdGroupId] = useState("");
-  const [selectedDestinationId, setSelectedDestinationId] = useState("");
+  const [selectedDestinationId, setSelectedDestinationId] = useState(
+    isOpen && preselectedPaddockId ? preselectedPaddockId : ""
+  );
   const [movementDateTime, setMovementDateTime] = useState(
     getCurrentDateTime()
   );
@@ -408,22 +410,24 @@ export function MovementRegistrationModal({
     ? getCurrentPaddock(selectedHerdGroupId, grazingEvents)
     : null;
 
-  // Set preselected paddock when modal opens
-  useEffect(() => {
+  // Sync selections with open state (adjusting state during render instead
+  // of in effects): preselect the destination when the modal opens and
+  // reset everything when it closes.
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  const [prevPreselectedId, setPrevPreselectedId] = useState(preselectedPaddockId);
+  if (isOpen !== prevIsOpen || preselectedPaddockId !== prevPreselectedId) {
+    setPrevIsOpen(isOpen);
+    setPrevPreselectedId(preselectedPaddockId);
+
     if (isOpen && preselectedPaddockId) {
       setSelectedDestinationId(preselectedPaddockId);
-    }
-  }, [isOpen, preselectedPaddockId]);
-
-  // Reset selections when modal closes
-  useEffect(() => {
-    if (!isOpen) {
+    } else if (!isOpen && isOpen !== prevIsOpen) {
       setSelectedHerdGroupId("");
       setSelectedDestinationId("");
       setMovementDateTime(getCurrentDateTime());
       setIsSubmitting(false);
     }
-  }, [isOpen]);
+  }
 
   const handleSubmit = async () => {
     if (!selectedHerdGroupId || !selectedDestinationId || !movementDateTime)

@@ -76,7 +76,7 @@ export function DeleteConfirmationModal({
             {paddock && (
               <p className="text-xs text-error-text/80">
                 El potrero{" "}
-                <span className="font-semibold">"{paddock.name}"</span> será
+                <span className="font-semibold">&ldquo;{paddock.name}&rdquo;</span> será
                 eliminado permanentemente.
               </p>
             )}

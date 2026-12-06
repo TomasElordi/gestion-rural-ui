@@ -36,25 +36,40 @@ interface StatsCardsServerProps {
  * @param to - End date for stats (ISO format)
  */
 export async function StatsCardsServer({ from, to }: StatsCardsServerProps) {
+  const result = await loadStats(from, to);
+
+  if (result.kind === "no-farm") {
+    return (
+      <div className="text-center text-foreground-tertiary py-8">
+        Selecciona una finca para ver las estadísticas
+      </div>
+    );
+  }
+
+  if (result.kind === "error") {
+    return <StatsCardsError error={result.message} />;
+  }
+
+  return <StatsCards stats={result.stats} />;
+}
+
+type LoadStatsResult =
+  | { kind: "ok"; stats: Awaited<ReturnType<typeof getDashboardStats>> }
+  | { kind: "no-farm" }
+  | { kind: "error"; message: string };
+
+async function loadStats(from: string, to: string): Promise<LoadStatsResult> {
   try {
     // Get active farm from cookie
     const activeFarmId = await getActiveFarmId();
-
-    if (!activeFarmId) {
-      return (
-        <div className="text-center text-foreground-tertiary py-8">
-          Selecciona una finca para ver las estadísticas
-        </div>
-      );
-    }
+    if (!activeFarmId) return { kind: "no-farm" };
 
     // Fetch stats from API
     const stats = await getDashboardStats(activeFarmId, from, to);
-
-    return <StatsCards stats={stats} />;
+    return { kind: "ok", stats };
   } catch (error) {
     console.error("[StatsCardsServer] Error loading stats:", error);
-    const errorMessage = error instanceof Error ? error.message : "Error desconocido";
-    return <StatsCardsError error={errorMessage} />;
+    const message = error instanceof Error ? error.message : "Error desconocido";
+    return { kind: "error", message };
   }
 }

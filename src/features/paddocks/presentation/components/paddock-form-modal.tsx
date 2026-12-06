@@ -87,16 +87,14 @@ export function PaddockFormModal({
   const formAction = mode === "create" ? createFormAction : updateFormAction;
   const state = mode === "create" ? createState : updateState;
 
-  // Reset geometry when paddock changes
-  useEffect(() => {
-    if (paddock) {
-      setGeometry(paddock.geometry);
-      setAreaHa(paddock.areaHa);
-    } else {
-      setGeometry(null);
-      setAreaHa(0);
-    }
-  }, [paddock]);
+  // Reset geometry when paddock changes (adjusting state during render
+  // instead of in an effect)
+  const [prevPaddock, setPrevPaddock] = useState(paddock);
+  if (paddock !== prevPaddock) {
+    setPrevPaddock(paddock);
+    setGeometry(paddock?.geometry || null);
+    setAreaHa(paddock?.areaHa || 0);
+  }
 
   // Close modal on success
   useEffect(() => {

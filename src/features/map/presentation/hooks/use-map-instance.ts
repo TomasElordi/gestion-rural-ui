@@ -139,7 +139,11 @@ function createDrawInstance(
   });
 
   // Add draw control to map
-  mapInstance.addControl(drawInstance as any, "top-left");
+  // mapbox-gl-draw tipa sus controles para mapbox-gl; son compatibles con maplibre
+  mapInstance.addControl(
+    drawInstance as unknown as maplibregl.IControl,
+    "top-left"
+  );
 
   // Set up event handlers that use callback refs
   mapInstance.on("draw.create", (e: DrawCreateEvent) => {

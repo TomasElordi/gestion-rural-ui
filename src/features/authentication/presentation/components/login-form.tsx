@@ -16,6 +16,17 @@ import { LoginFooter } from "./login-footer";
 import { toast } from "sonner";
 
 // ============================================================================
+// CONSTANTS
+// ============================================================================
+
+/**
+ * Google sign-in has no NextAuth provider nor backend endpoint yet, so the
+ * button stays hidden until someone wires it up and sets this flag.
+ */
+const IS_GOOGLE_AUTH_ENABLED =
+  process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+
+// ============================================================================
 // TYPES
 // ============================================================================
 
@@ -97,7 +108,7 @@ export function LoginForm({ className }: LoginFormProps) {
 
         <LoginSubmitButton />
 
-        <LoginOAuth />
+        {IS_GOOGLE_AUTH_ENABLED && <LoginOAuth />}
       </form>
 
       <LoginFooter />

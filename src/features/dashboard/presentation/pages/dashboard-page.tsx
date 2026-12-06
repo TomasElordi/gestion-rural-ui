@@ -9,18 +9,9 @@ import {
   StatsCardsSkeleton,
   CriticalAlertsServer,
   CriticalAlertsSkeleton,
-  PaddockStateChart,
+  PaddockStateChartServer,
+  PaddockStateChartSkeleton,
 } from "../components";
-
-// ============================================================================
-// MOCK DATA
-// ============================================================================
-
-const MOCK_DISTRIBUTION = {
-  recovered: 70,
-  resting: 20,
-  occupied: 10,
-};
 
 // ============================================================================
 // TYPES
@@ -100,9 +91,11 @@ export async function DashboardPage({ searchParams }: DashboardPageProps) {
           </Suspense>
         </div>
 
-        {/* Paddock State Chart - Takes 5 columns - Static for now */}
+        {/* Paddock State Chart - Takes 5 columns - Suspense boundary */}
         <div className="lg:col-span-5">
-          <PaddockStateChart distribution={MOCK_DISTRIBUTION} />
+          <Suspense fallback={<PaddockStateChartSkeleton />}>
+            <PaddockStateChartServer />
+          </Suspense>
         </div>
       </div>
     </main>

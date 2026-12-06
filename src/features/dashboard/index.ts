@@ -16,10 +16,10 @@ export { PaddockStateChart } from "./presentation/components/paddock-state-chart
 export { getDashboardStats } from "./infrastructure/dashboard-api-client";
 
 // Types
+export type { PaddockStateItem } from "./domain/paddock-state-summary";
 export type {
   DashboardStats,
   PaddockAlert,
   PaddockAlertState,
-  PaddockStateDistribution,
   PaddockVisualState,
 } from "./domain/types";

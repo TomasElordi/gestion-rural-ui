@@ -1,22 +1,8 @@
 import { auth } from "@/features/authentication"
 
-// ============================================================================
-// CONFIGURATION
-// ============================================================================
+import { ApiError, httpRequest } from "./http-core"
 
-const getApiUrl = (): string => {
-  const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL
-
-  if (!apiUrl) {
-    throw new Error(
-      "API_URL or NEXT_PUBLIC_API_URL must be defined in environment variables"
-    )
-  }
-
-  return apiUrl
-}
-
-const API_URL = getApiUrl()
+export { ApiError } from "./http-core"
 
 // ============================================================================
 // TYPES
@@ -27,41 +13,9 @@ export interface ApiFetchOptions extends RequestInit {
   skipAuth?: boolean
 }
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-    public readonly code?: string
-  ) {
-    super(message)
-    this.name = "ApiError"
-  }
-
-  static isUnauthorized(error: unknown): boolean {
-    return error instanceof ApiError && error.status === 401
-  }
-
-  static isForbidden(error: unknown): boolean {
-    return error instanceof ApiError && error.status === 403
-  }
-
-  static isNotFound(error: unknown): boolean {
-    return error instanceof ApiError && error.status === 404
-  }
-}
-
 // ============================================================================
 // HELPER FUNCTIONS
 // ============================================================================
-
-function buildUrl(endpoint: string): string {
-  if (endpoint.startsWith("http")) {
-    return endpoint
-  }
-
-  const path = endpoint.startsWith("/") ? endpoint : `/${endpoint}`
-  return `${API_URL}${path}`
-}
 
 async function getAccessToken(providedToken?: string): Promise<string | null> {
   // Use provided token if available
@@ -83,44 +37,14 @@ async function getAccessToken(providedToken?: string): Promise<string | null> {
   return null
 }
 
-function buildHeaders(token: string | null, options: ApiFetchOptions): HeadersInit {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  }
-
-  if (options.headers) {
-    Object.entries(options.headers).forEach(([key, value]) => {
-      if (typeof value === "string") {
-        headers[key] = value
-      }
-    })
-  }
-
-  if (token && !options.skipAuth) {
-    headers["Authorization"] = `Bearer ${token}`
-  }
-
-  return headers
-}
-
-async function handleErrorResponse(response: Response): Promise<never> {
-  let errorMessage: string
-  let errorCode: string | undefined
-
+async function getRefreshedClientToken(): Promise<string | null> {
   try {
-    const errorData = await response.json()
-    errorMessage = errorData.message || errorData.error || response.statusText
-    errorCode = errorData.code
+    const { getSession } = await import("next-auth/react")
+    const session = await getSession()
+    return session?.accessToken ?? null
   } catch {
-    errorMessage = response.statusText
+    return null
   }
-
-  // On 401 errors in the browser after retry failed, redirect to login
-  if (response.status === 401 && typeof window !== "undefined") {
-    window.location.href = "/login"
-  }
-
-  throw new ApiError(errorMessage, response.status, errorCode)
 }
 
 // ============================================================================
@@ -165,51 +89,34 @@ async function apiFetchInternal<T = unknown>(
 ): Promise<T> {
   const { token: providedToken, skipAuth, ...fetchOptions } = options
 
-  // Get access token
-  const token = await getAccessToken(providedToken)
+  const token = skipAuth ? null : await getAccessToken(providedToken)
 
-  // Build request
-  const url = buildUrl(endpoint)
-  const headers = buildHeaders(token, { ...options, skipAuth })
+  try {
+    return await httpRequest<T>(endpoint, { ...fetchOptions, token })
+  } catch (error) {
+    const isBrowser = typeof window !== "undefined"
 
-  // Execute request
-  const response = await fetch(url, {
-    ...fetchOptions,
-    headers,
-  })
+    if (!ApiError.isUnauthorized(error) || !isBrowser) {
+      throw error
+    }
 
-  // Handle 401 with retry logic (only on first attempt, client-side only)
-  if (response.status === 401 && !isRetry && typeof window !== "undefined") {
-    try {
-      // Try to refresh the session
-      const { getSession } = await import("next-auth/react")
-      const newSession = await getSession()
+    // 401 en el browser: reintentar una vez con la sesión refrescada
+    if (!isRetry && !skipAuth) {
+      const refreshedToken = await getRefreshedClientToken()
 
-      if (newSession?.accessToken) {
-        // Retry with refreshed token
+      if (refreshedToken) {
         return apiFetchInternal<T>(
           endpoint,
-          { ...options, token: newSession.accessToken },
+          { ...options, token: refreshedToken },
           true
         )
       }
-    } catch {
-      // If refresh fails, proceed to normal error handling
     }
-  }
 
-  // Handle errors
-  if (!response.ok) {
-    await handleErrorResponse(response)
+    // Fallo de autenticación persistente: redirigir a login
+    window.location.href = "/login"
+    throw error
   }
-
-  // Handle 204 No Content
-  if (response.status === 204) {
-    return null as T
-  }
-
-  // Parse and return JSON
-  return response.json()
 }
 
 // ============================================================================

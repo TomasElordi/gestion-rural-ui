@@ -6,120 +6,22 @@ import {
   InvalidCredentialsError,
   RefreshTokenError,
 } from "../domain/types"
-
-const getApiUrl = (): string => {
-  const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL
-
-  if (!apiUrl) {
-    throw new Error("API_URL is not defined in environment variables")
-  }
-
-  return apiUrl
-}
-
-const API_URL = getApiUrl()
-
-// ============================================================================
-// HTTP CLIENT CONFIGURATION
-// ============================================================================
-
-interface HttpClientConfig {
-  baseURL: string
-  headers?: HeadersInit
-}
-
-class HttpClient {
-  private baseURL: string
-  private defaultHeaders: HeadersInit
-
-  constructor(config: HttpClientConfig) {
-    this.baseURL = config.baseURL
-    this.defaultHeaders = {
-      "Content-Type": "application/json",
-      ...config.headers,
-    }
-  }
-
-  private async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
-    const url = `${this.baseURL}${endpoint}`
-    const headers = {
-      ...this.defaultHeaders,
-      ...options.headers,
-    }
-
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    })
-
-    if (!response.ok) {
-      await this.handleErrorResponse(response)
-    }
-
-    // Handle 204 No Content
-    if (response.status === 204) {
-      return null as T
-    }
-
-    return response.json()
-  }
-
-  private async handleErrorResponse(response: Response): Promise<never> {
-    let errorMessage: string
-
-    try {
-      const errorData = await response.json()
-      errorMessage = errorData.message || errorData.error || response.statusText
-    } catch {
-      errorMessage = response.statusText
-    }
-
-    throw new Error(errorMessage)
-  }
-
-  async post<T>(endpoint: string, data?: unknown): Promise<T> {
-    return this.request<T>(endpoint, {
-      method: "POST",
-      body: data ? JSON.stringify(data) : undefined,
-    })
-  }
-
-  async get<T>(endpoint: string, token?: string): Promise<T> {
-    const headers: HeadersInit = {}
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`
-    }
-
-    return this.request<T>(endpoint, {
-      method: "GET",
-      headers,
-    })
-  }
-}
+import { httpRequest } from "@/shared/infrastructure/http/http-core"
 
 // ============================================================================
 // AUTHENTICATION API CLIENT
 // ============================================================================
 
+// Usa el transporte HTTP compartido sin la resolución automática de sesión:
+// estos endpoints se llaman desde NextAuth mismo (login / refresh), antes de
+// que exista una sesión.
 export class AuthApiClient {
-  private httpClient: HttpClient
-
-  constructor() {
-    this.httpClient = new HttpClient({
-      baseURL: API_URL,
-    })
-  }
-
   async login(credentials: LoginCredentials): Promise<LoginApiResponse> {
     try {
-      const response = await this.httpClient.post<LoginApiResponse>(
-        "/auth/login",
-        credentials
-      )
-      return response
+      return await httpRequest<LoginApiResponse>("/auth/login", {
+        method: "POST",
+        body: JSON.stringify(credentials),
+      })
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error desconocido"
       throw new InvalidCredentialsError(message)
@@ -128,11 +30,10 @@ export class AuthApiClient {
 
   async refreshToken(refreshToken: string): Promise<RefreshTokenApiResponse> {
     try {
-      const response = await this.httpClient.post<RefreshTokenApiResponse>(
-        "/auth/refresh",
-        { refreshToken }
-      )
-      return response
+      return await httpRequest<RefreshTokenApiResponse>("/auth/refresh", {
+        method: "POST",
+        body: JSON.stringify({ refreshToken }),
+      })
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error desconocido"
       throw new RefreshTokenError(message)
@@ -140,7 +41,10 @@ export class AuthApiClient {
   }
 
   async getUserProfile(accessToken: string): Promise<UserProfileApiResponse> {
-    return this.httpClient.get<UserProfileApiResponse>("/auth/me", accessToken)
+    return httpRequest<UserProfileApiResponse>("/auth/me", {
+      method: "GET",
+      token: accessToken,
+    })
   }
 }
 

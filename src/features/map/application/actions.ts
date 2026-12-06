@@ -23,17 +23,12 @@ import {
   deleteGrazingEvent,
 } from "@/features/grazing-events";
 import {
-  createPaddock,
-  updatePaddock,
-  deletePaddock,
-} from "../infrastructure/paddocks-api-client";
-import {
   createWaterPoint,
   updateWaterPoint,
   deleteWaterPoint,
 } from "../infrastructure/water-points-api-client";
 import { ApiError } from "@/shared/infrastructure/http/api-client";
-import { Paddock } from "@/features/paddocks";
+import { PaddocksApiClient, type Paddock } from "@/features/paddocks";
 
 // ============================================================================
 // TYPES
@@ -110,7 +105,7 @@ export async function createPaddockAction(
     }
 
     // Create paddock via API
-    const paddock = await createPaddock(farmId, validation.data);
+    const paddock = await PaddocksApiClient.create(farmId, validation.data);
 
     // Revalidate map page to show new paddock
     revalidatePath("/map");
@@ -160,7 +155,7 @@ export async function createPaddockDirectAction(
     }
 
     // Create paddock via API
-    const paddock = await createPaddock(farmId, validation.data);
+    const paddock = await PaddocksApiClient.create(farmId, validation.data);
 
     // Revalidate map page to show new paddock
     revalidatePath("/map");
@@ -211,7 +206,11 @@ export async function updatePaddockAction(
     }
 
     // Update paddock via API
-    const paddock = await updatePaddock(farmId, paddockId, validation.data);
+    const paddock = await PaddocksApiClient.update(
+      farmId,
+      paddockId,
+      validation.data
+    );
 
     // Revalidate map page to show changes
     revalidatePath("/map");
@@ -247,7 +246,7 @@ export async function deletePaddockAction(
 ): Promise<{ success?: boolean; error?: string }> {
   try {
     // Delete paddock via API
-    await deletePaddock(farmId, paddockId);
+    await PaddocksApiClient.remove(farmId, paddockId);
 
     // Revalidate map page to remove deleted paddock
     revalidatePath("/map");
